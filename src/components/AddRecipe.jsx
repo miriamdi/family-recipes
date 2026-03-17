@@ -34,7 +34,8 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
     'תוספות',
     'מאפים ולחמים',
     'קינוחים',
-    'משקאות'
+    'משקאות', 
+    'מדריכים'
   ];
   const [categorySuggestions, setCategorySuggestions] = useState([]);
   const [productSuggestions, setProductSuggestions] = useState([]);

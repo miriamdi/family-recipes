@@ -308,7 +308,9 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                 'תוספות',
                 'מאפים ולחמים',
                 'קינוחים',
-                'משקאות'
+                'משקאות', 
+                'מדריכים'
+
               ];
               // Render categories in the requested order; any other categories go into 'אחרים' after
               const elements = [];
