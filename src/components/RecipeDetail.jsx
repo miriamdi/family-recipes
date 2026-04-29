@@ -144,6 +144,11 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   const isAdmin = user && user.email === ADMIN_EMAIL;
  
 
+  // List of units for which the amount should be omitted
+  const OMIT_AMOUNT_UNITS = ['קורט', 'חופן'];
+  // List of units that should not be displayed at all
+  const OMIT_UNIT_DISPLAY = ['יחידה', 'יחידות'];
+
   const formatIngredient = (ing) => {
     if (!ing) return '';
     if (typeof ing === 'string') return ing; // old format
@@ -170,8 +175,8 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
     }
     const name = ing.product_name || ing.name || '';
 
-    // If unit is exactly the Hebrew word "יחידה", omit it from display
-    const showUnit = unit && unit !== 'יחידה';
+    // If unit is in OMIT_UNIT_DISPLAY, omit it from display
+    const showUnit = unit && !OMIT_UNIT_DISPLAY.includes(unit);
 
     // Adjust amount display for fractions (use formatting helper to show nice unicode fractions)
     const amountElement = (() => {
@@ -189,7 +194,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
 
     return (
       <span>
-        {unit !== 'קורט' && amountElement && <>{amountElement}{' '}</>}
+        {!OMIT_AMOUNT_UNITS.includes(unit) && amountElement && <>{amountElement}{' '}</>}
         {showUnit && <>{unit}{' '}</>}
         {name}
         {ing.comment ? <> {' '}({ing.comment})</> : null}
