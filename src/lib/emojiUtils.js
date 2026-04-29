@@ -74,6 +74,7 @@ const FOOD_EMOJI_CATALOG = [
   { emoji: '🫙', keywords: ['jar', 'צנצנת'] },
   { emoji: '🍖', keywords: ['meat', 'בשר'] },
   { emoji: '🍗', keywords: ['chicken', 'עוף'] },
+  { emoji: '🍅', keywords: ['tomato', 'עגבני'] },
   { emoji: '🍳', keywords: ['fry', 'ביצים', 'ביצה'] },
   { emoji: '🍽️', keywords: ['meal', 'ארוחה'] }
 ];

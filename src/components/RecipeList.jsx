@@ -301,12 +301,12 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
           <div>
             {(() => {
               const ORDER = [
+                'מאפים ולחמים',
                 'מנות פתיחה',
                 'סלטים',
                 'מרקים',
                 'עיקריות',
                 'תוספות',
-                'מאפים ולחמים',
                 'קינוחים',
                 'משקאות', 
                 'מדריכים'
