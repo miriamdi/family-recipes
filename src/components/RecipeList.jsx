@@ -6,8 +6,9 @@ import AddRecipe from './AddRecipe';
 import styles from './RecipeList.module.css';
 import Skeleton from './Skeleton';
 import { supabase, useSupabase } from '../lib/supabaseClient';
+import { splitTitleEmoji, resolveTitleEmoji, displayTitle } from '../lib/emojiUtils';
+import { formatMinutesHebrew } from '../lib/formatUtils';
 import { getFamilyKey } from '../lib/familySubmit';
-import { extractLeadingEmoji } from '../lib/emojiUtils';
 
 export default function RecipeList({ onSelectRecipe, user, displayName, userLoading }) {
   // start empty — when Supabase is configured we'll load DB results; otherwise load local fallback
@@ -192,14 +193,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
     return images[index];
   };
 
-  const formatMinutesToText = (mins) => {
-    if (mins == null || mins === '' || Number.isNaN(Number(mins))) return '—';
-    const m = Number(mins);
-    if (!Number.isFinite(m)) return '—';
-    if (m % 1440 === 0) return `${m / 1440} ימים`;
-    if (m % 60 === 0) return `${m / 60} שעות`;
-    return `${m} דקות`;
-  };
+  const formatMinutesToText = (mins) => formatMinutesHebrew(mins) || '—';
 
   const getRecipeTimeText = (recipe) => {
     // Accept multiple possible property names from different sources
@@ -235,22 +229,8 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
     return true;
   });
 
-  // Leading emoji (+ variation selectors / joiners / skin tones / spaces) at the start of a title
-  const LEADING_EMOJI_RE = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s)+/u;
-  const splitTitle = (title) => {
-    const t = String(title || '');
-    const m = t.match(LEADING_EMOJI_RE);
-    if (!m) return { name: t.trim(), emoji: '' };
-    return { name: t.slice(m[0].length).trim(), emoji: m[0].trim() };
-  };
-  // Show the emoji after the name (on the left side in RTL)
-  const displayTitle = (title) => {
-    const { name, emoji } = splitTitle(title);
-    return emoji ? `${name} ${emoji}` : name;
-  };
-
   const getLikes = (r) => (reactions[r.id] && reactions[r.id].likes) || 0;
-  const byName = (a, b) => splitTitle(a.title).name.localeCompare(splitTitle(b.title).name, 'he');
+  const byName = (a, b) => splitTitleEmoji(a.title).name.localeCompare(splitTitleEmoji(b.title).name, 'he');
   const byNewest = (a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''));
 
   const sortedRecipes = [...filteredRecipes];
@@ -361,7 +341,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                       const r = reactions[recipe.id] || { likes: 0 };
                       const images = recipeImages[recipe.id] || [];
                       const previewImage = images.length > 0 ? getStableRandomImage(images, recipe.id) : null;
-                      const titleEmoji = extractLeadingEmoji(recipe.title) || (recipe.image && typeof recipe.image === 'string' && recipe.image.length < 4 ? recipe.image : null);
+                      const titleEmoji = resolveTitleEmoji(recipe.title, recipe.image);
 
                       return (
                         <Link to={`/recipe/${recipe.id}`} key={recipe.id} className={styles.recipeCard}>
@@ -371,7 +351,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                             <div className={styles.previewEmoji}>{titleEmoji}</div>
                           ) : null}
 
-                          <h3 className={styles.cardTitle}>{displayTitle(recipe.title)}</h3>
+                          <h3 className={styles.cardTitle}>{displayTitle(recipe.title, recipe.image)}</h3>
                           <p className={styles.recipeDescription}>{recipe.description}</p>
 
                           <div className={styles.recipeMeta}>
@@ -407,7 +387,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
               const r = reactions[recipe.id] || { likes: 0 };
               const images = recipeImages[recipe.id] || [];
               const previewImage = images.length > 0 ? getStableRandomImage(images, recipe.id) : null;
-              const titleEmoji = extractLeadingEmoji(recipe.title) || (recipe.image && typeof recipe.image === 'string' && recipe.image.length < 4 ? recipe.image : null);
+              const titleEmoji = resolveTitleEmoji(recipe.title, recipe.image);
 
               return (
                 <Link to={`/recipe/${recipe.id}`} key={recipe.id} className={styles.recipeCard}>
@@ -419,7 +399,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                     <div className={styles.previewEmoji}>{titleEmoji}</div>
                   ) : null}
 
-                  <h3 className={styles.cardTitle}>{displayTitle(recipe.title)}</h3>
+                  <h3 className={styles.cardTitle}>{displayTitle(recipe.title, recipe.image)}</h3>
                   <p className={styles.recipeDescription}>{recipe.description}</p>
 
                   <div className={styles.recipeMeta}>

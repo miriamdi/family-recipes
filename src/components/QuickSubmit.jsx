@@ -106,10 +106,10 @@ export default function QuickSubmit({ displayName }) {
         <p className="qs-hint">אפשר לכתוב, להדביק, או פשוט לצלם את המתכון. אנחנו כבר נסדר אותו.</p>
 
         <label className="qs-label" htmlFor="qs-name">השם שלך</label>
-        <input id="qs-name" className="qs-input" value={name} onChange={e => setName(e.target.value)} placeholder="למשל: סבתא רחל" autoComplete="name" />
+        <input id="qs-name" className="qs-input" value={name} onChange={e => setName(e.target.value)} placeholder="למשל: תהילה" autoComplete="name" />
 
         <label className="qs-label" htmlFor="qs-title">שם המתכון <span className="qs-optional">(לא חובה)</span></label>
-        <input id="qs-title" className="qs-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="למשל: עוגת שמרים" />
+        <input id="qs-title" className="qs-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="למשל: פאי לימון" />
 
         <label className="qs-label" htmlFor="qs-body">המתכון</label>
         <textarea id="qs-body" className="qs-input qs-textarea" value={body} onChange={e => setBody(e.target.value)} placeholder="מצרכים, אופן הכנה, טיפים... בכל צורה שנוח" rows={8} />

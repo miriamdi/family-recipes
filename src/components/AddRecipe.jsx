@@ -2,11 +2,12 @@ import React, { useState, useEffect, useRef } from 'react';
 import { hebrew } from '../data/hebrew';
 import styles from './AddRecipe.module.css';
 import { supabase, useSupabase as libUseSupabase } from '../lib/supabaseClient';
-import { getEmojiForName, stripLeadingEmoji } from '../lib/emojiUtils';
+import { getEmojiForName, stripLeadingEmoji, splitTitleEmoji, resolveTitleEmoji } from '../lib/emojiUtils';
 import { formatAmountToFraction, parseAmountToDecimal } from '../lib/formatUtils';
 export default function AddRecipe({ recipes = [], editMode = false, initialData = null, onRecipeAdded = null, onSave = null, onCancel = null, user = null, displayName = null, userLoading = false, useSupabase: useSupabaseProp = false, initialImportText = null, initialTitle = null, initialSource = null, buttonLabel = null }) {
   const [recipeName, setRecipeName] = useState('');
   const [image, setImage] = useState('');
+  const originalTitleEmojiRef = useRef('');
   const [category, setCategory] = useState('');
   const [newCategory, setNewCategory] = useState('');
   const [useNewCategory, setUseNewCategory] = useState(false);
@@ -91,8 +92,10 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
     // If used in edit mode, prefill fields from initialData and show the form
     if (editMode && initialData) {
       setShowForm(true);
-      setRecipeName(initialData.title || '');
-      setImage(getEmojiForName(initialData.title || ''));
+      // Edit the name without its emoji; remember the stored emoji so it is kept if it fits the name.
+      originalTitleEmojiRef.current = splitTitleEmoji(initialData.title || '').emoji;
+      setRecipeName(stripLeadingEmoji(initialData.title || ''));
+      setImage(resolveTitleEmoji(initialData.title || ''));
       setCategory(initialData.category || '');
       // Convert stored minutes back to a value+unit pair for editing
       const prep = initialData.prep_time ?? initialData.prepTime ?? '';
@@ -101,7 +104,7 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
         if (prep % 1440 === 0) {
           setWorkTimeValue(String(prep / 1440));
           setWorkTimeUnit('ימים');
-        } else if (prep % 60 === 0) {
+        } else if (prep >= 60 && prep % 15 === 0) {
           setWorkTimeValue(String(prep / 60));
           setWorkTimeUnit('שעות');
         } else {
@@ -113,7 +116,7 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
         if (cook % 1440 === 0) {
           setTotalTimeValue(String(cook / 1440));
           setTotalTimeUnit('ימים');
-        } else if (cook % 60 === 0) {
+        } else if (cook >= 60 && cook % 15 === 0) {
           setTotalTimeValue(String(cook / 60));
           setTotalTimeUnit('שעות');
         } else {
@@ -194,9 +197,11 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
 
   useEffect(() => {
     // Use the emoji utility to generate an emoji from the recipe name (modular & data-driven)
+    // Keep the emoji the recipe already had while it still fits the name; otherwise match the name.
     try {
-      const e = getEmojiForName(recipeName || '');
-      setImage(e);
+      const name = stripLeadingEmoji(recipeName || '');
+      const stored = originalTitleEmojiRef.current;
+      setImage(stored ? resolveTitleEmoji(`${stored} ${name}`) : getEmojiForName(name));
     } catch (err) {
       // keep a safe fallback
       setImage('🍽️');
@@ -684,13 +689,10 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
     const englishDifficulty = difficultyMap[difficulty] || difficulty;
 
     // Ensure the emoji becomes part of the title string when saving (not an <img> or separate field).
-    // Strip any known leading emoji (from our generator) first, then prepend the generated emoji exactly once.
-    const trimmedName = recipeName.trim();
-    const nameWithoutKnownEmoji = stripLeadingEmoji(trimmedName);
-    const emojiToPrepend = image || '';
-    const finalTitle = nameWithoutKnownEmoji.startsWith(emojiToPrepend) || nameWithoutKnownEmoji.startsWith((emojiToPrepend + ' '))
-      ? nameWithoutKnownEmoji
-      : (emojiToPrepend ? `${emojiToPrepend} ${nameWithoutKnownEmoji}` : nameWithoutKnownEmoji);
+    // Strip any leading emoji first, then prepend the chosen emoji exactly once.
+    const nameWithoutEmoji = stripLeadingEmoji(recipeName.trim());
+    const emojiToPrepend = image || getEmojiForName(nameWithoutEmoji);
+    const finalTitle = emojiToPrepend ? `${emojiToPrepend} ${nameWithoutEmoji}` : nameWithoutEmoji;
 
     const numericServings = (() => {
       const parsed = parseInt(String(servings).replace(/[^0-9\-]/g, ''), 10);

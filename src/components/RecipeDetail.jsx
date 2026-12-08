@@ -5,8 +5,8 @@ import { hebrew } from '../data/hebrew';
 import './RecipeDetail.css';
 import { supabase, useSupabase } from '../lib/supabaseClient';
 import { processImageForUpload } from '../lib/imageUtils';
-import { extractLeadingEmoji } from '../lib/emojiUtils';
-import { formatAmountToFraction, parseAmountToDecimal } from '../lib/formatUtils';
+import { resolveTitleEmoji, splitTitleEmoji } from '../lib/emojiUtils';
+import { formatAmountToFraction, parseAmountToDecimal, formatMinutesHebrew } from '../lib/formatUtils';
 import ImageUploader from './ImageUploader';
 import FamilyPhotoUpload from './FamilyPhotoUpload';
 import { getFamilyKey } from '../lib/familySubmit';
@@ -448,7 +448,8 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   };
 
   // Prefer emoji from the recipe title (new behavior). Fallback to legacy `recipe.image` if it contains a short emoji.
-  const titleEmoji = extractLeadingEmoji(recipe.title) || (recipe.image && typeof recipe.image === 'string' && recipe.image.length < 4 ? recipe.image : null);
+  const titleEmoji = resolveTitleEmoji(recipe.title, recipe.image);
+  const titleName = splitTitleEmoji(recipe.title).name;
   const formatDate = (iso) => {
     if (!iso) return '';
     try {
@@ -462,18 +463,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
     }
   };
 
-  const formatMinutesToText = (mins) => {
-    if (mins == null || mins === '' || Number.isNaN(Number(mins))) return '-';
-    const m = Number(mins);
-    if (!Number.isFinite(m)) return '-';
-    if (m % 1440 === 0) {
-      return `${m / 1440} ימים`;
-    }
-    if (m % 60 === 0) {
-      return `${m / 60} שעות`;
-    }
-    return `${m} דקות`;
-  };
+  const formatMinutesToText = (mins) => formatMinutesHebrew(mins) || '-';
   return (
     <div className="recipe-detail">
       <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 8 }}>
@@ -501,8 +491,8 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
           </div>
 
           <h1>
-            <span style={{ marginRight: 8 }}>{titleEmoji || '🍽️'}</span>
-            {recipe.title.replace(titleEmoji, '').trim()}
+            {titleName}
+            <span style={{ marginRight: 8 }}>{titleEmoji}</span>
           </h1>
           <div
             style={{

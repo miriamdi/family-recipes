@@ -145,3 +145,24 @@ export function parseAmountToDecimal(input) {
   }
   return negative ? -total : total;
 }
+
+// Format a duration in minutes as Hebrew text.
+// Under an hour: minutes. An hour or more: hours (with רבע / חצי / remaining minutes).
+// Whole days: days. Returns null when there is no valid positive value.
+export function formatMinutesHebrew(mins) {
+  if (mins == null || mins === '') return null;
+  const m = Math.round(Number(mins));
+  if (!Number.isFinite(m) || m <= 0) return null;
+  if (m < 60) return m === 1 ? 'דקה' : `${m} דקות`;
+  if (m % 1440 === 0) {
+    const d = m / 1440;
+    return d === 1 ? 'יום' : d === 2 ? 'יומיים' : `${d} ימים`;
+  }
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  const hours = h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : `${h} שעות`;
+  if (r === 0) return hours;
+  if (r === 15) return `${hours} ורבע`;
+  if (r === 30) return `${hours} וחצי`;
+  return `${hours} ו-${r} דקות`;
+}
