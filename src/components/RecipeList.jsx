@@ -6,6 +6,7 @@ import AddRecipe from './AddRecipe';
 import styles from './RecipeList.module.css';
 import Skeleton from './Skeleton';
 import { supabase, useSupabase } from '../lib/supabaseClient';
+import { getFamilyKey } from '../lib/familySubmit';
 import { extractLeadingEmoji } from '../lib/emojiUtils';
 
 export default function RecipeList({ onSelectRecipe, user, displayName, userLoading }) {
@@ -284,12 +285,16 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             displayName={displayName}
             userLoading={userLoading}
           />
-        ) : (
+        ) : getFamilyKey() ? (
           <Link to="/send" style={{ textDecoration: 'none', background: 'var(--add-color)', color: '#fff', padding: '10px 18px', borderRadius: 10, fontWeight: 700 }}>
             📷 שליחת מתכון
           </Link>
+        ) : (
+          <div style={{ fontSize: 13, opacity: 0.7 }}>
+            התחברו כדי להוסיף מתכונים
+          </div>
         )}
-        {user && (
+        {user && getFamilyKey() && (
           <Link to="/send" style={{ fontSize: 14 }}>📷 שליחה מהירה (טקסט/תמונה)</Link>
         )}
         {user?.email === 'miriam995@gmail.com' && (

@@ -19,6 +19,9 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
   const [error, setError] = useState('');
   const [showDone, setShowDone] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [familyKey, setFamilyKey] = useState(null);
+  const [recipeTitles, setRecipeTitles] = useState({});
+  const [approvingId, setApprovingId] = useState(null);
   const isAdmin = user?.email === ADMIN_EMAIL;
 
   const load = useCallback(async () => {
@@ -40,6 +43,15 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
       (signed || []).forEach(s => { if (s.signedUrl) urlMap[s.path] = s.signedUrl; });
     }
     setItems(data.map(s => ({ ...s, imageUrls: (s.image_paths || []).map(p => urlMap[p]).filter(Boolean) })));
+
+    const targetIds = Array.from(new Set(data.map(s => s.target_recipe_id).filter(Boolean)));
+    if (targetIds.length) {
+      const { data: recs } = await supabase.from('recipes').select('id, title').in('id', targetIds);
+      setRecipeTitles(Object.fromEntries((recs || []).map(r => [r.id, r.title])));
+    }
+
+    const { data: key } = await supabase.rpc('get_family_key');
+    setFamilyKey(key || null);
     setLoading(false);
   }, [isAdmin]);
 
@@ -61,6 +73,34 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
     setItems(prev => prev.filter(x => x.id !== s.id));
   };
 
+  // Photos sent for an existing recipe: copy them into the public recipe gallery.
+  const approvePhotos = async (s) => {
+    setApprovingId(s.id);
+    try {
+      for (const [i, path] of (s.image_paths || []).entries()) {
+        const { data: blob, error: dlErr } = await supabase.storage.from(BUCKET).download(path);
+        if (dlErr) throw dlErr;
+        const filename = `recipes/${s.target_recipe_id}-${Date.now()}-${i}.jpg`;
+        const { error: upErr } = await supabase.storage.from('recipes-images').upload(filename, blob, { contentType: 'image/jpeg' });
+        if (upErr) throw upErr;
+        const { data: urlData } = supabase.storage.from('recipes-images').getPublicUrl(filename);
+        const { error: insErr } = await supabase.from('recipe_images').insert({
+          recipe_id: s.target_recipe_id,
+          image_url: urlData.publicUrl,
+          uploaded_by_user_id: user.id,
+          uploaded_by_user_name: s.sender_name,
+        });
+        if (insErr) throw insErr;
+      }
+      await setStatus(s, 'done');
+    } catch (err) {
+      console.error('Approve photos failed:', err);
+      alert('שגיאה בהוספת התמונות: ' + (err?.message || err));
+    } finally {
+      setApprovingId(null);
+    }
+  };
+
   const onRecipeCreated = async (s, recipe) => {
     // Show the sender as the uploader instead of the admin account.
     if (recipe?.id) {
@@ -69,8 +109,9 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
     await setStatus(s, 'done', recipe?.id || null);
   };
 
-  const sendLink = `${window.location.origin}${import.meta.env.BASE_URL}#/send`;
+  const sendLink = familyKey ? `${window.location.origin}${import.meta.env.BASE_URL}#/send?k=${familyKey}` : '';
   const copyLink = async () => {
+    if (!sendLink) return;
     try {
       await navigator.clipboard.writeText(sendLink);
       setCopied(true);
@@ -89,11 +130,14 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
   return (
     <div className="inbox">
       <h1>מתכונים שנשלחו ({newCount} חדשים)</h1>
-      <p>
-        קישור לשליחה מהירה (בלי התחברות) לשלוח למשפחה:{' '}
-        <code style={{ direction: 'ltr', unicodeBidi: 'embed' }}>{sendLink}</code>{' '}
-        <button onClick={copyLink}>{copied ? 'הועתק ✓' : 'העתקה'}</button>
-      </p>
+      {sendLink ? (
+        <p>
+          הקישור המשפחתי (שליחת מתכונים ותמונות בלי התחברות). לשלוח רק למשפחה:{' '}
+          <button onClick={copyLink}>{copied ? 'הועתק ✓' : 'העתקת הקישור'}</button>
+        </p>
+      ) : !loading && (
+        <p className="qs-error">לא נמצא קוד משפחתי. צריך להריץ את family_key_and_photo_submissions.sql ב-Supabase.</p>
+      )}
       <label style={{ display: 'block', margin: '8px 0 16px' }}>
         <input type="checkbox" checked={showDone} onChange={e => setShowDone(e.target.checked)} /> להציג גם הגשות שטופלו
       </label>
@@ -102,7 +146,11 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
       {loading ? <p>טוען...</p> : visible.length === 0 ? <p>אין הגשות חדשות 🎉</p> : visible.map(s => (
         <div key={s.id} className={`inbox-item${s.status === 'done' ? ' done' : ''}`}>
           <div className="inbox-meta">מאת <strong>{s.sender_name}</strong> · {formatDate(s.created_at)}</div>
-          {s.title && <h3 style={{ margin: '4px 0' }}>{s.title}</h3>}
+          {s.target_recipe_id ? (
+            <h3 style={{ margin: '4px 0' }}>
+              📷 תמונות למתכון: <Link to={`/recipe/${s.target_recipe_id}`}>{recipeTitles[s.target_recipe_id] || s.title || 'מתכון'}</Link>
+            </h3>
+          ) : s.title && <h3 style={{ margin: '4px 0' }}>{s.title}</h3>}
           {s.body && <div className="inbox-body">{s.body}</div>}
           {s.imageUrls.length > 0 && (
             <div className="inbox-photos">
@@ -112,7 +160,12 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
             </div>
           )}
           <div className="inbox-actions">
-            {s.status !== 'done' && (
+            {s.status !== 'done' && s.target_recipe_id && (
+              <button onClick={() => approvePhotos(s)} disabled={approvingId === s.id} style={{ background: 'var(--add-color)', color: '#fff', border: 'none', borderRadius: 6, padding: '8px 14px', fontWeight: 700 }}>
+                {approvingId === s.id ? 'מוסיף...' : 'אישור והוספה למתכון'}
+              </button>
+            )}
+            {s.status !== 'done' && !s.target_recipe_id && (
               <AddRecipe
                 user={user}
                 displayName={displayName}

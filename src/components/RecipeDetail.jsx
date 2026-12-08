@@ -8,6 +8,8 @@ import { processImageForUpload } from '../lib/imageUtils';
 import { extractLeadingEmoji } from '../lib/emojiUtils';
 import { formatAmountToFraction, parseAmountToDecimal } from '../lib/formatUtils';
 import ImageUploader from './ImageUploader';
+import FamilyPhotoUpload from './FamilyPhotoUpload';
+import { getFamilyKey } from '../lib/familySubmit';
 import ImageGallery from './ImageGallery';
 import AddRecipe from './AddRecipe';
 
@@ -28,6 +30,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   };
   const ADMIN_EMAIL = 'miriam995@gmail.com';
   const MAX_IMAGES = 20;
+  const [familyKey, setFamilyKey] = useState(() => getFamilyKey());
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -628,15 +631,24 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
       {/* Image upload section */}
       <div style={{ marginTop: 32, borderTop: '1px solid var(--light-border)', paddingTop: 24 }}>
         <h3 style={{ marginBottom: 16 }}>הכנת את המתכון? כאן אפשר להשוויץ עם תמונה 📸</h3>
-        <ImageUploader
-          recipeId={recipeId}
-          currentImageCount={recipeImages.length}
-          maxImages={MAX_IMAGES}
-          onImageAdded={handleAddImageSuccess}
-          user={user}
-          displayName={displayName}
-          disabled={recipeImages.length >= MAX_IMAGES}
-        />
+        {!user && familyKey ? (
+          <FamilyPhotoUpload
+            recipeId={recipeId}
+            recipeTitle={recipe.title}
+            familyKey={familyKey}
+            onKeyRejected={() => setFamilyKey(null)}
+          />
+        ) : (
+          <ImageUploader
+            recipeId={recipeId}
+            currentImageCount={recipeImages.length}
+            maxImages={MAX_IMAGES}
+            onImageAdded={handleAddImageSuccess}
+            user={user}
+            displayName={displayName}
+            disabled={recipeImages.length >= MAX_IMAGES}
+          />
+        )}
       </div>
     </div>
   );

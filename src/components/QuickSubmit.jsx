@@ -1,16 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
-import { compressImage } from '../lib/imageUtils';
+import { getFamilyKey, forgetFamilyKey, getSavedSenderName, sendSubmission } from '../lib/familySubmit';
 import './QuickSubmit.css';
 
-const NAME_KEY = 'quickSubmit.senderName';
 const MAX_PHOTOS = 10;
 
 // Simple "send us a recipe" page for family members: no login, no form fields per ingredient.
 // Text and/or photos go to an admin-only inbox (#/inbox).
 export default function QuickSubmit({ displayName }) {
-  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '');
+  const [familyKey, setFamilyKey] = useState(() => getFamilyKey());
+  const [name, setName] = useState(() => getSavedSenderName());
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [photos, setPhotos] = useState([]); // { file, url }
@@ -47,26 +47,13 @@ export default function QuickSubmit({ displayName }) {
 
     setSending(true);
     try {
-      const paths = [];
-      for (const p of photos) {
-        const blob = await compressImage(p.file);
-        const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.jpg`;
-        const { error: upErr } = await supabase.storage
-          .from('recipe-submissions')
-          .upload(path, blob, { contentType: 'image/jpeg' });
-        if (upErr) throw upErr;
-        paths.push(path);
-      }
-
-      const { error: insErr } = await supabase.from('recipe_submissions').insert({
-        sender_name: name.trim(),
-        title: title.trim() || null,
-        body: body.trim() || null,
-        image_paths: paths,
+      await sendSubmission({
+        key: familyKey,
+        senderName: name.trim(),
+        title,
+        body,
+        files: photos.map(p => p.file),
       });
-      if (insErr) throw insErr;
-
-      localStorage.setItem(NAME_KEY, name.trim());
       photos.forEach(p => URL.revokeObjectURL(p.url));
       setPhotos([]);
       setTitle('');
@@ -74,11 +61,29 @@ export default function QuickSubmit({ displayName }) {
       setSent(true);
     } catch (err) {
       console.error('Quick submit failed:', err);
+      if (err?.badKey) {
+        forgetFamilyKey();
+        setFamilyKey(null);
+        return;
+      }
       setError('השליחה נכשלה. נא לנסות שוב בעוד רגע.');
     } finally {
       setSending(false);
     }
   };
+
+  if (!familyKey) {
+    return (
+      <div className="qs">
+        <div className="qs-card qs-done">
+          <div className="qs-done-icon">🔒</div>
+          <h1>הקישור לא שלם</h1>
+          <p>כדי לשלוח מתכון צריך את הקישור המשפחתי המלא. בקשו אותו שוב מהמשפחה.</p>
+          <Link to="/" className="qs-back">חזרה לאתר המתכונים</Link>
+        </div>
+      </div>
+    );
+  }
 
   if (sent) {
     return (
