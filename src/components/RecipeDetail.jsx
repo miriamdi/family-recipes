@@ -585,7 +585,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
                 if (typeof s === 'string' && /https?:\/\//.test(s)) {
                   try {
                     const u = new URL(s.trim());
-                    const first = (u.hostname || '').split('.')[0].replace(/^www\./, '');
+                    const first = (u.hostname || '').replace(/^www\./i, '').split('.')[0];
                     const pretty = decodeURIComponent(first) || s;
                     return (<a href={s} target="_blank" rel="noopener noreferrer">{pretty}</a>);
                   } catch (err) {

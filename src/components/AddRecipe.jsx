@@ -574,12 +574,12 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
     if (!u) return '';
     try {
       const url = new URL(u);
-      const host = url.hostname || '';
+      const host = (url.hostname || '').replace(/^www\./i, '');
       const first = host.split('.')?.[0] || host;
-      return decodeURIComponent(first.replace(/^www\./, ''));
+      return decodeURIComponent(first);
     } catch (e) {
       try {
-        const stripped = String(u).replace(/^https?:\/\//, '').replace(/^www\./, '').split(/\//)[0];
+        const stripped = String(u).replace(/^https?:\/\//i, '').replace(/^www\./i, '').split(/\//)[0];
         const first = stripped.split('.')?.[0] || stripped;
         return decodeURIComponent(first);
       } catch (err) {
