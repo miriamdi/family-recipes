@@ -1,0 +1,138 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../lib/supabaseClient';
+import { compressImage } from '../lib/imageUtils';
+import './QuickSubmit.css';
+
+const NAME_KEY = 'quickSubmit.senderName';
+const MAX_PHOTOS = 10;
+
+// Simple "send us a recipe" page for family members: no login, no form fields per ingredient.
+// Text and/or photos go to an admin-only inbox (#/inbox).
+export default function QuickSubmit({ displayName }) {
+  const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) || '');
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [photos, setPhotos] = useState([]); // { file, url }
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [sent, setSent] = useState(false);
+  const fileRef = useRef(null);
+
+  useEffect(() => {
+    if (!name && displayName) setName(displayName);
+  }, [displayName]);
+
+  useEffect(() => () => photos.forEach(p => URL.revokeObjectURL(p.url)), []);
+
+  const addPhotos = (fileList) => {
+    const files = Array.from(fileList || []).filter(f => f.type?.startsWith('image/'));
+    setPhotos(prev => [...prev, ...files.map(file => ({ file, url: URL.createObjectURL(file) }))].slice(0, MAX_PHOTOS));
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
+  const removePhoto = (i) => {
+    setPhotos(prev => {
+      URL.revokeObjectURL(prev[i].url);
+      return prev.filter((_, idx) => idx !== i);
+    });
+  };
+
+  const send = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!name.trim()) { setError('נא לכתוב את השם שלך'); return; }
+    if (!body.trim() && photos.length === 0) { setError('נא לכתוב את המתכון או לצרף תמונה'); return; }
+    if (!supabase) { setError('אין חיבור לשרת'); return; }
+
+    setSending(true);
+    try {
+      const paths = [];
+      for (const p of photos) {
+        const blob = await compressImage(p.file);
+        const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.jpg`;
+        const { error: upErr } = await supabase.storage
+          .from('recipe-submissions')
+          .upload(path, blob, { contentType: 'image/jpeg' });
+        if (upErr) throw upErr;
+        paths.push(path);
+      }
+
+      const { error: insErr } = await supabase.from('recipe_submissions').insert({
+        sender_name: name.trim(),
+        title: title.trim() || null,
+        body: body.trim() || null,
+        image_paths: paths,
+      });
+      if (insErr) throw insErr;
+
+      localStorage.setItem(NAME_KEY, name.trim());
+      photos.forEach(p => URL.revokeObjectURL(p.url));
+      setPhotos([]);
+      setTitle('');
+      setBody('');
+      setSent(true);
+    } catch (err) {
+      console.error('Quick submit failed:', err);
+      setError('השליחה נכשלה. נא לנסות שוב בעוד רגע.');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (sent) {
+    return (
+      <div className="qs">
+        <div className="qs-card qs-done">
+          <div className="qs-done-icon">✅</div>
+          <h1>תודה, {name}!</h1>
+          <p>המתכון נשלח ויופיע באתר אחרי שנסדר אותו.</p>
+          <button className="qs-send" onClick={() => setSent(false)}>שליחת מתכון נוסף</button>
+          <Link to="/" className="qs-back">חזרה לאתר המתכונים</Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="qs">
+      <form className="qs-card" onSubmit={send}>
+        <h1>שליחת מתכון</h1>
+        <p className="qs-hint">אפשר לכתוב, להדביק, או פשוט לצלם את המתכון. אנחנו כבר נסדר אותו.</p>
+
+        <label className="qs-label" htmlFor="qs-name">השם שלך</label>
+        <input id="qs-name" className="qs-input" value={name} onChange={e => setName(e.target.value)} placeholder="למשל: סבתא רחל" autoComplete="name" />
+
+        <label className="qs-label" htmlFor="qs-title">שם המתכון <span className="qs-optional">(לא חובה)</span></label>
+        <input id="qs-title" className="qs-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="למשל: עוגת שמרים" />
+
+        <label className="qs-label" htmlFor="qs-body">המתכון</label>
+        <textarea id="qs-body" className="qs-input qs-textarea" value={body} onChange={e => setBody(e.target.value)} placeholder="מצרכים, אופן הכנה, טיפים... בכל צורה שנוח" rows={8} />
+
+        <div className="qs-label">תמונות <span className="qs-optional">(של המתכון הכתוב או של המנה)</span></div>
+        <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e => addPhotos(e.target.files)} />
+        {photos.length > 0 && (
+          <div className="qs-photos">
+            {photos.map((p, i) => (
+              <div key={p.url} className="qs-photo">
+                <img src={p.url} alt={`תמונה ${i + 1}`} />
+                <button type="button" onClick={() => removePhoto(i)} aria-label="הסרת תמונה">✕</button>
+              </div>
+            ))}
+          </div>
+        )}
+        {photos.length < MAX_PHOTOS && (
+          <button type="button" className="qs-photo-btn" onClick={() => fileRef.current?.click()}>
+            📷 {photos.length ? 'הוספת עוד תמונה' : 'צילום או בחירת תמונה'}
+          </button>
+        )}
+
+        {error && <div className="qs-error" role="alert">{error}</div>}
+
+        <button type="submit" className="qs-send" disabled={sending}>
+          {sending ? 'שולח...' : 'שליחה'}
+        </button>
+      </form>
+    </div>
+  );
+}

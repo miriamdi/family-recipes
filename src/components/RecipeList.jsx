@@ -234,6 +234,29 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
     return true;
   });
 
+  // Leading emoji (+ variation selectors / joiners / skin tones / spaces) at the start of a title
+  const LEADING_EMOJI_RE = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|️|‍|\s)+/u;
+  const splitTitle = (title) => {
+    const t = String(title || '');
+    const m = t.match(LEADING_EMOJI_RE);
+    if (!m) return { name: t.trim(), emoji: '' };
+    return { name: t.slice(m[0].length).trim(), emoji: m[0].trim() };
+  };
+  // Show the emoji after the name (on the left side in RTL)
+  const displayTitle = (title) => {
+    const { name, emoji } = splitTitle(title);
+    return emoji ? `${name} ${emoji}` : name;
+  };
+
+  const getLikes = (r) => (reactions[r.id] && reactions[r.id].likes) || 0;
+  const byName = (a, b) => splitTitle(a.title).name.localeCompare(splitTitle(b.title).name, 'he');
+  const byNewest = (a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''));
+
+  const sortedRecipes = [...filteredRecipes];
+  if (sortBy === 'name') sortedRecipes.sort(byName);
+  else if (sortBy === 'popularity') sortedRecipes.sort((a, b) => (getLikes(b) - getLikes(a)) || byName(a, b));
+  else if (sortBy === 'newest') sortedRecipes.sort(byNewest);
+
   const groups = {};
   (filteredRecipes || []).forEach(r => {
     const catRaw = (r.category || '').trim();
@@ -262,9 +285,15 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             userLoading={userLoading}
           />
         ) : (
-          <div style={{ fontSize: 13, opacity: 0.7 }}>
-            התחברו כדי להוסיף מתכונים
-          </div>
+          <Link to="/send" style={{ textDecoration: 'none', background: 'var(--add-color)', color: '#fff', padding: '10px 18px', borderRadius: 10, fontWeight: 700 }}>
+            📷 שליחת מתכון
+          </Link>
+        )}
+        {user && (
+          <Link to="/send" style={{ fontSize: 14 }}>📷 שליחה מהירה (טקסט/תמונה)</Link>
+        )}
+        {user?.email === 'miriam995@gmail.com' && (
+          <Link to="/inbox" style={{ fontSize: 14 }}>📥 מתכונים שנשלחו</Link>
         )}
 
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginLeft: 'auto' }}>
@@ -289,6 +318,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             <option value="category">קטגוריה</option>
             <option value="newest">חדש ביותר</option>
             <option value="name">שם (א-ת)</option>
+            <option value="popularity">פופולריות</option>
           </select>
         </div>
       </div>
@@ -336,7 +366,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                             <div className={styles.previewEmoji}>{titleEmoji}</div>
                           ) : null}
 
-                          <h3 className={styles.cardTitle}>{recipe.title}</h3>
+                          <h3 className={styles.cardTitle}>{displayTitle(recipe.title)}</h3>
                           <p className={styles.recipeDescription}>{recipe.description}</p>
 
                           <div className={styles.recipeMeta}>
@@ -368,7 +398,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
           </div>
         ) : (
           <div className={styles.recipesGrid}>
-            {(filteredRecipes || []).map((recipe) => {
+            {sortedRecipes.map((recipe) => {
               const r = reactions[recipe.id] || { likes: 0 };
               const images = recipeImages[recipe.id] || [];
               const previewImage = images.length > 0 ? getStableRandomImage(images, recipe.id) : null;
@@ -384,7 +414,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                     <div className={styles.previewEmoji}>{titleEmoji}</div>
                   ) : null}
 
-                  <h3 className={styles.cardTitle}>{recipe.title}</h3>
+                  <h3 className={styles.cardTitle}>{displayTitle(recipe.title)}</h3>
                   <p className={styles.recipeDescription}>{recipe.description}</p>
 
                   <div className={styles.recipeMeta}>

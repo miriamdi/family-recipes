@@ -1,0 +1,209 @@
+.qs {
+  display: flex;
+  justify-content: center;
+  padding: 8px 12px 48px;
+}
+
+.qs-card {
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  font-size: 18px;
+}
+
+.qs-card h1 {
+  font-family: var(--font-heading);
+  color: var(--heading-color);
+  margin: 0 0 4px;
+  font-size: 30px;
+}
+
+.qs-hint {
+  margin: 0 0 18px;
+  color: var(--muted);
+}
+
+.qs-label {
+  font-weight: 700;
+  margin: 14px 0 6px;
+}
+
+.qs-optional {
+  font-weight: 400;
+  font-size: 15px;
+  opacity: 0.7;
+}
+
+.qs-input {
+  font: inherit;
+  font-size: 18px; /* >=16px prevents iOS zoom on focus */
+  padding: 12px 14px;
+  border: 1px solid var(--light-border);
+  border-radius: 10px;
+  background: #fff;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.qs-input:focus {
+  outline: 2px solid var(--brand);
+  border-color: transparent;
+}
+
+.qs-textarea {
+  resize: vertical;
+  min-height: 160px;
+  line-height: 1.5;
+}
+
+.qs-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.qs-photo {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.qs-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.qs-photo button {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.qs-photo-btn {
+  font: inherit;
+  font-size: 18px;
+  padding: 16px;
+  border: 2px dashed var(--brand);
+  border-radius: 12px;
+  background: var(--chip-bg);
+  color: var(--brand);
+  cursor: pointer;
+}
+
+.qs-error {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fdecec;
+  color: var(--danger);
+}
+
+.qs-send {
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  margin-top: 22px;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--add-color);
+  color: #fff;
+  cursor: pointer;
+}
+
+.qs-send:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.qs-done {
+  text-align: center;
+  align-items: center;
+}
+
+.qs-done-icon {
+  font-size: 56px;
+}
+
+.qs-done .qs-send {
+  width: 100%;
+}
+
+.qs-back {
+  margin-top: 16px;
+  color: var(--brand);
+}
+
+/* Inbox (admin) */
+.inbox {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 8px 12px 48px;
+}
+
+.inbox h1 {
+  font-family: var(--font-heading);
+  color: var(--heading-color);
+}
+
+.inbox-item {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.inbox-item.done {
+  opacity: 0.55;
+}
+
+.inbox-meta {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.inbox-body {
+  white-space: pre-wrap;
+  background: var(--chip-bg);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+
+.inbox-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.inbox-photos img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.inbox-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

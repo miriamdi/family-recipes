@@ -4,7 +4,7 @@ import styles from './AddRecipe.module.css';
 import { supabase, useSupabase as libUseSupabase } from '../lib/supabaseClient';
 import { getEmojiForName, stripLeadingEmoji } from '../lib/emojiUtils';
 import { formatAmountToFraction, parseAmountToDecimal } from '../lib/formatUtils';
-export default function AddRecipe({ recipes = [], editMode = false, initialData = null, onRecipeAdded = null, onSave = null, onCancel = null, user = null, displayName = null, userLoading = false, useSupabase: useSupabaseProp = false }) {
+export default function AddRecipe({ recipes = [], editMode = false, initialData = null, onRecipeAdded = null, onSave = null, onCancel = null, user = null, displayName = null, userLoading = false, useSupabase: useSupabaseProp = false, initialImportText = null, initialTitle = null, initialSource = null, buttonLabel = null }) {
   const [recipeName, setRecipeName] = useState('');
   const [image, setImage] = useState('');
   const [category, setCategory] = useState('');
@@ -76,6 +76,16 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
       if (previewRef.current.innerHTML !== html) previewRef.current.innerHTML = html;
     }
   }, [previewText, parsedPreview]);
+
+  // Prefill from a quick submission (inbox): put its text in the import box.
+  const prefillFromSubmission = () => {
+    if (initialTitle) setRecipeName(initialTitle);
+    if (initialSource) setSourceText(initialSource);
+    if (initialImportText) {
+      setImportText(initialImportText);
+      setShowImport(true);
+    }
+  };
 
   useEffect(() => {
     // If used in edit mode, prefill fields from initialData and show the form
@@ -988,8 +998,8 @@ export default function AddRecipe({ recipes = [], editMode = false, initialData 
 
   if (!showForm) {
     return (
-      <button className={styles.addRecipeButton} onClick={() => setShowForm(true)}>
-        {hebrew.addRecipe}
+      <button className={styles.addRecipeButton} onClick={() => { prefillFromSubmission(); setShowForm(true); }}>
+        {buttonLabel || hebrew.addRecipe}
       </button>
     );
   }
