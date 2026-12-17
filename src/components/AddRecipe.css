@@ -1,0 +1,314 @@
+/* Add Recipe Form Styles */
+
+.add-recipe-button {
+  display: block;
+  margin: 30px auto;
+  padding: 12px 24px;
+  background-color: var(--add-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+}
+
+.add-recipe-button:hover {
+  background-color: #388E3C;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.add-recipe-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.modal-content {
+  background: white;
+  border-radius: 10px;
+  padding: 30px;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Ingredient row layout: allow wrapping so comment fits on smaller screens */
+.ingredient-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ingredient-row input {
+  min-width: 88px;
+}
+.ingredient-row input[placeholder="שם מוצר"] {
+  flex: 2 1 220px;
+}
+.ingredient-row input[placeholder="הערה"] {
+  width: 160px;
+  flex: 0 0 160px;
+}
+.ingredient-row input[placeholder="כמות"] {
+  width: 80px;
+  flex: 0 0 80px;
+}
+.ingredient-row input[placeholder='יחידה / גרם / מ"ל...'] {
+  width: 120px;
+  flex: 0 0 120px;
+}
+
+.amount-fraction {
+  color: #666;
+  font-size: 0.85rem;
+  margin-left: 6px;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.amount-fraction-primary {
+  color: #222;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--brand);
+  padding-bottom: 15px;
+}
+
+.modal-header h2 {
+  color: #2c3e50;
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.close-button {
+  background: #ecf0f1;
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s;
+}
+
+.close-button:hover {
+  background-color: #bdc3c7;
+}
+
+.success-message {
+  background-color: #e8f5e9;
+  color: #1b5e20;
+  padding: 12px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  border: 1px solid #cfe9d6;
+  text-align: center;
+}
+
+.error-message {
+  background-color: var(--danger-bg);
+  color: var(--danger);
+  padding: 12px;
+  border-radius: 5px;
+  margin-bottom: 15px;
+  border: 1px solid rgba(var(--danger-rgb),0.14);
+  text-align: center;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 5px;
+  font-size: 0.95rem;
+}
+
+.form-group input,
+.form-group textarea,
+.form-group select {
+  padding: 10px;
+  border: 1px solid #bdc3c7;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  direction: rtl;
+  text-align: right;
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 5px rgba(255,107,107,0.18);
+}
+
+.form-group textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.form-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.submit-button {
+  padding: 12px;
+  background-color: var(--add-color);
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  font-family: inherit;
+}
+
+.submit-button:hover {
+  background-color: #388E3C;
+}
+
+.cancel-button {
+  padding: 12px;
+  background-color: #95a5a6;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  font-family: inherit;
+}
+
+.cancel-button:hover {
+  background-color: #7f8c8d;
+}
+
+/* Delete ingredient button (prominent, accessible) — destructive styles only */
+.delete-ingredient {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger-bg);
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  font-size: 1.35rem;
+  padding: 8px 12px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+  margin-left: 8px;
+}
+.delete-ingredient:hover,
+.delete-ingredient:focus {
+  background-color: var(--danger);
+  color: #fff;
+  transform: scale(1.06);
+  outline: none;
+  box-shadow: 0 4px 12px rgba(224,78,61,0.16);
+}
+.delete-ingredient:focus {
+  box-shadow: 0 0 0 4px rgba(224,78,61,0.12);
+}
+
+/* Emoji display */
+/* recipe name + emoji prefix inside input */
+.input-with-emoji-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.input-emoji-prefix {
+  position: absolute;
+  left: 12px; /* prefix sits on the left inside input */
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+}
+
+/* recipe name + emoji row */
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recipe-name-input {
+  flex: 1;
+  min-width: 0; /* allow input to shrink in narrow screens */
+  padding-left: 80px; /* make room for the emoji prefix */
+}
+
+@media (max-width: 600px) {
+  .input-emoji-prefix { font-size: 22px; left: 10px; }
+  .recipe-name-input { padding-left: 72px; }
+}
+
+/* Mobile Responsive */
+@media (max-width: 600px) {
+  .modal-content {
+    padding: 20px;
+  }
+
+  .modal-header h2 {
+    font-size: 1.4rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-buttons {
+    grid-template-columns: 1fr;
+  }
+}
