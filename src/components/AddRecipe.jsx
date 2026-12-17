@@ -67,7 +67,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
       if (!t) return '<div style="height:8px"></div>';
       // The text may come from a family submission: escape it, never inject it as HTML
       const safe = t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      if (/^(?:שם:|מנות:|זמן הכנה:|זמן עבודה:|זמן כולל:|סה"?כ:|מצרכים:|הוראות:)/i.test(t)) {
+      if (/^(?:שם:|מנות:|זמן הכנה:|זמן עבודה:|זמן כולל:|רמת קושי:|סה"?כ:|מצרכים:|הוראות:)/i.test(t)) {
         return `<div style="font-weight:700;margin-bottom:4px">${safe}</div>`;
       }
       return `<div style="margin-left:6px;color:#222">${safe}</div>`;
@@ -403,6 +403,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     if (p.ingredients && p.ingredients.length) setIngredients(p.ingredients);
     if (p.steps && p.steps.length) setInstructions(p.steps.join('\n'));
     if (p.servings) setServings(p.servings);
+    if (p.difficulty) setDifficulty(p.difficulty);
     if (p.prep) {
       setWorkTimeValue(String(p.prep));
       setWorkTimeUnit('דקות');
