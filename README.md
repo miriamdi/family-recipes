@@ -46,7 +46,7 @@ On your computer: [Node.js](https://nodejs.org) (LTS), [Git](https://git-scm.com
 ## 3. Database (Supabase)
 
 1. In Supabase, click **New project**. Save the database password somewhere safe.
-2. **Project Settings → API**: copy the **Project URL**, the **anon** key, and the **service_role** key. The service_role key is secret and is only used in step 4.
+2. **Project Settings → API**: copy the **Project URL** and the **anon** key. (Leave the **service_role** key there: it is secret and must never go in the website or GitHub.)
 3. **SQL Editor**: run the files in [`supabase/setup/`](supabase/setup) in order, `01` to `06`. Before running each one, replace `admin@example.com` with your own email (lowercase).
    `07_email_notifications.sql` is optional (see step 8).
 4. **Storage**: create a **public** bucket named `recipes-images`. The private `recipe-submissions` bucket is created by `04`.
@@ -62,7 +62,7 @@ npx supabase functions deploy recipe-submit
 npx supabase functions deploy reaction-upsert --no-verify-jwt
 ```
 
-Then in Supabase go to **Edge Functions → Secrets** and add `SUPABASE_SERVICE_ROLE` with your **service_role** key as its value.
+No extra secret is needed: Supabase gives every Edge Function its own service_role key automatically.
 
 ## 5. Who may log in
 
@@ -135,7 +135,7 @@ npm run dev                  # http://localhost:5173
 | What | Where | Secret? |
 |---|---|---|
 | Project URL, anon key, admin email | `.env.local` and GitHub secrets | No (visible in the site anyway) |
-| service_role key | Supabase Edge Function secret only | **Yes** |
+| service_role key | nowhere (Supabase provides it to the Edge Functions) | **Yes** |
 | Family key | Created by `05`, shared as the send link | Family only |
 | SMTP password, Resend key | Supabase settings / `private.settings` | **Yes** |
 

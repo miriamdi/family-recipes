@@ -3,7 +3,7 @@
 // Uses service_role key (set in Supabase environment) to upsert the reactions table.
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL');
-const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE');
+const SERVICE_ROLE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE');
 
 if (!SUPABASE_URL || !SERVICE_ROLE) {
   console.warn('SUPABASE_URL or SUPABASE_SERVICE_ROLE not set');
