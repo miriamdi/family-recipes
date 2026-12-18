@@ -29,3 +29,19 @@
   padding: 0.25rem;
 }
 .supabase-banner__dismiss:focus { outline: 2px solid rgba(0,0,0,0.12); border-radius: 4px; }
+
+/* Credit line at the bottom of every page */
+.site-credit {
+  text-align: center;
+  padding: 24px 12px 32px;
+  font-size: 14px;
+  color: #888;
+}
+.site-credit a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+.site-credit a:hover { color: #0a66c2; }
+.site-credit__heart { color: #e25555; }

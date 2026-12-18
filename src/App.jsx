@@ -5,6 +5,9 @@ import './App.css';
 import { supabase, useSupabase } from './lib/supabaseClient';
 import { getOrCreateProfile } from './lib/profile';
 
+const CREDIT_NAME = 'Miriam Dissen';
+const CREDIT_URL = 'https://www.linkedin.com/in/miriam-dissen/';
+
 function AuthControls({ user, setUser, displayName, setDisplayName, userLoading }) {
   const login = async () => {
     if (!useSupabase || !supabase) {
@@ -183,6 +186,11 @@ function App({ children }) {
           ? React.cloneElement(child, { user, displayName, userLoading })
           : child;
       })}
+
+      <footer className="site-credit" dir="ltr">
+        Made with <span className="site-credit__heart" aria-label="love">♥</span> by{' '}
+        <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer">{CREDIT_NAME}</a>
+      </footer>
     </div>
   );
 }
