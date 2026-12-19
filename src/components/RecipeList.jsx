@@ -254,7 +254,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
       <h1 className={styles.title}>{hebrew.title}</h1>
       <p className={styles.subtitle}>{hebrew.subtitle}</p>
 
-      <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} displayName={displayName} />
+      <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} />
 
       <div className={styles.listControls}>
         {userLoading ? (

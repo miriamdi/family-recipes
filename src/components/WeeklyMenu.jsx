@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
-import { getFamilyKey, getSavedSenderName } from '../lib/familySubmit';
+import { getFamilyKey } from '../lib/familySubmit';
 import { isAdminUser } from '../lib/config';
 import { displayTitle } from '../lib/emojiUtils';
 import {
@@ -10,15 +10,31 @@ import {
 import styles from './WeeklyMenu.module.css';
 
 const HIDE_STORAGE = 'weeklyMenu.hidden';
+const DEVICE_STORAGE = 'weeklyMenu.deviceId';
+
+// Family-link visitors (not logged in) get a menu per device, identified by a random id kept here.
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_STORAGE);
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem(DEVICE_STORAGE, id);
+    }
+    return id;
+  } catch {
+    return null;
+  }
+}
 const KIND_LABEL = { lunch: 'צהריים', dinner: 'ערב', dessert: 'קינוח השבוע', bread: 'לחם השבוע' };
-const KIND_ICON = { lunch: '🍗', dinner: '🍕', dessert: '🍰', bread: '🍞' };
+const KIND_ICON = { lunch: '☀️', dinner: '🌙', dessert: '🍰', bread: '🍞' };
 
 const shortDate = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
 
-// The family's weekly menu, shown on the home page to logged-in family and to anyone
-// who opened the family link on this device. Everyone sees and edits the same menu.
-export default function WeeklyMenu({ recipes, recipesLoading, user, displayName }) {
+// A personal weekly menu on the home page. Logged-in family members each have their own menu
+// (the same on all their devices); family-link visitors have one per device.
+export default function WeeklyMenu({ recipes, recipesLoading, user }) {
   const familyKey = getFamilyKey();
+  const deviceId = getDeviceId();
   const allowed = Boolean(supabase && (user || familyKey));
   const weekStart = currentWeekStart();
 
@@ -41,6 +57,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user, displayName 
     (async () => {
       const { data, error: err } = await supabase.rpc('get_weekly_menu', {
         p_key: familyKey,
+        p_device: deviceId,
         p_week_start: weekStart,
         // A new week gets a random menu; never store an empty one if the recipes failed to load.
         p_initial: recipes && recipes.length ? randomMenu(recipes) : null,
@@ -73,10 +90,10 @@ export default function WeeklyMenu({ recipes, recipesLoading, user, displayName 
     setEditing('');
     const { data, error: err } = await supabase.rpc('set_weekly_menu', {
       p_key: familyKey,
+      p_device: deviceId,
       p_week_start: weekStart,
       p_changes: changes,
       p_replace: replace,
-      p_updated_by: displayName || getSavedSenderName() || null,
     });
     if (err) {
       console.error('[WeeklyMenu] save failed:', err);
@@ -94,7 +111,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user, displayName 
   };
 
   const newMenu = () => {
-    if (!window.confirm('להגריל תפריט חדש לכל השבוע? התפריט הנוכחי יוחלף לכל המשפחה.')) return;
+    if (!window.confirm('להגריל תפריט חדש לכל השבוע? התפריט הנוכחי שלך יוחלף.')) return;
     save(randomMenu(recipes), true);
   };
 
@@ -139,7 +156,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user, displayName 
   return (
     <section className={styles.weeklyMenu} aria-label="התפריט השבועי">
       <div className={styles.header}>
-        <h2 className={styles.title}>🗓️ התפריט השבועי <span className={styles.dates}>{shortDate(dayDate(weekStart, 0))}–{shortDate(end)}</span></h2>
+        <h2 className={styles.title}>🗓️ התפריט השבועי שלי <span className={styles.dates}>{shortDate(dayDate(weekStart, 0))}–{shortDate(end)}</span></h2>
         <div className={styles.headerActions}>
           {!hidden && <button type="button" onClick={newMenu}>🎲 תפריט חדש</button>}
           <button type="button" onClick={toggleHidden}>{hidden ? 'להציג' : 'להסתיר'}</button>

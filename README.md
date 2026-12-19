@@ -107,7 +107,7 @@ Without your own domain, Resend only delivers to the address you signed up with,
 
 ## 9. Weekly menu
 
-`08_weekly_menu.sql` adds a weekly family menu at the top of the home page: lunch and dinner for each day, plus one dessert and one bread for the week. Logged-in family and anyone who opened the send link on their device see it and can change it; everyone sees the same menu. Each new week starts with a random menu.
+`08_weekly_menu.sql` adds a weekly family menu at the top of the home page: lunch and dinner for each day, plus one dessert and one bread for the week. Each person has their own menu: a logged-in family member gets one menu on all their devices, and a device that opened the send link (without logging in) gets its own. Each new week starts with a random menu, and every meal can be changed or re-rolled.
 
 The menu picks from:
 
