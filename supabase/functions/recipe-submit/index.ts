@@ -74,6 +74,7 @@ export default async function handler(req: Request) {
     if (typeof prep_time_text === 'string') insertData.prep_time_text = prep_time_text;
     if (typeof cook_time_text === 'string') insertData.cook_time_text = cook_time_text;
     if (typeof servings_text === 'string') insertData.servings_text = servings_text;
+    if (Array.isArray(body.tags)) insertData.tags = body.tags.map((t: unknown) => String(t).trim()).filter(Boolean).slice(0, 30);
 
     // Try insert; if DB schema doesn't include the optional text columns, retry without them.
     const doInsert = async (payload: Record<string, any>) => {

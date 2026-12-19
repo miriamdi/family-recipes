@@ -1,0 +1,155 @@
+.weeklyMenu {
+  background: #fffdf6;
+  border: 1px solid var(--light-border);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 14px 16px;
+  margin-bottom: 24px;
+  text-align: right;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.3rem;
+  color: var(--heading-color);
+}
+
+.dates {
+  font-size: 0.8em;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.headerActions {
+  display: flex;
+  gap: 8px;
+}
+
+.headerActions button {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--light-border);
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.day {
+  background: var(--chip-bg);
+  border-radius: 10px;
+  padding: 8px 10px;
+  border: 2px solid transparent;
+}
+
+.today {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+.dayName {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  font-size: 0.95rem;
+}
+
+.slotLabel {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+  min-width: 72px;
+}
+
+.recipeLink {
+  flex: 1 1 auto;
+  color: var(--text);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipeLink:hover {
+  text-decoration: underline;
+}
+
+.empty {
+  flex: 1 1 auto;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.picker {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+}
+
+.slotActions {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 2px;
+}
+
+.slotActions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px 4px;
+  font-size: 0.95rem;
+  opacity: 0.55;
+}
+
+.slotActions button:hover,
+.slotActions button:focus-visible {
+  opacity: 1;
+}
+
+.extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.extras .slot {
+  background: var(--highlight);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+
+.extras .slotLabel {
+  min-width: 100px;
+}
+
+.adminNote {
+  background: var(--highlight);
+  border: 1px dashed var(--danger);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 18px;
+  font-size: 0.9rem;
+}

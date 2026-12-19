@@ -47,7 +47,7 @@ On your computer: [Node.js](https://nodejs.org) (LTS), [Git](https://git-scm.com
 
 1. In Supabase, click **New project**. Save the database password somewhere safe.
 2. **Project Settings → API**: copy the **Project URL** and the **anon** key. (Leave the **service_role** key there: it is secret and must never go in the website or GitHub.)
-3. **SQL Editor**: run the files in [`supabase/setup/`](supabase/setup) in order, `01` to `06`. Before running each one, replace `admin@example.com` with your own email (lowercase).
+3. **SQL Editor**: run the files in [`supabase/setup/`](supabase/setup) in order, `01` to `06`, then `08`. Before running each one, replace `admin@example.com` with your own email (lowercase).
    `07_email_notifications.sql` is optional (see step 8).
 4. **Storage**: create a **public** bucket named `recipes-images`. The private `recipe-submissions` bucket is created by `04`.
 
@@ -105,7 +105,22 @@ Without your own domain, Resend only delivers to the address you signed up with,
 
 **Likes through a server function.** Set `VITE_REACTIONS_API_URL` to `https://<ref>.supabase.co/functions/v1/reaction-upsert` (in `.env.local` and as a secret), and add it under `env:` in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
-## 9. Share the send link
+## 9. Weekly menu
+
+`08_weekly_menu.sql` adds a weekly family menu at the top of the home page: lunch and dinner for each day, plus one dessert and one bread for the week. Logged-in family and anyone who opened the send link on their device see it and can change it; everyone sees the same menu. Each new week starts with a random menu.
+
+The menu picks from:
+
+| Slot | Recipes |
+|------|---------|
+| Lunch | tag `ארוחת צהריים` (a main meal with protein) |
+| Dinner | tag `ארוחת ערב` (pancakes, pizza, quiche...) |
+| Dessert | category `קינוחים`, without a meal tag |
+| Bread | category `מאפים ולחמים`, without a meal tag |
+
+Set the meal on each recipe in the add/edit form (**ארוחה בתפריט השבועי**). Tag your recipes before the first visit after running `08`, or press **🎲 תפריט חדש** afterwards.
+
+## 10. Share the send link
 
 Log in as the admin and open the inbox. Copy the send link and share it with the family. If it leaks, make a new one (the old link stops working right away):
 

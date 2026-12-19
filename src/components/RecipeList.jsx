@@ -10,6 +10,7 @@ import { splitTitleEmoji, resolveTitleEmoji, displayTitle } from '../lib/emojiUt
 import { formatMinutesHebrew, servingsFromRow } from '../lib/formatUtils';
 import { getFamilyKey } from '../lib/familySubmit';
 import { isAdminUser } from '../lib/config';
+import WeeklyMenu from './WeeklyMenu';
 
 export default function RecipeList({ onSelectRecipe, user, displayName, userLoading }) {
   // start empty — when Supabase is configured we'll load DB results; otherwise load local fallback
@@ -252,6 +253,8 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
       {/* Proposals link removed per request */}
       <h1 className={styles.title}>{hebrew.title}</h1>
       <p className={styles.subtitle}>{hebrew.subtitle}</p>
+
+      <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} displayName={displayName} />
 
       <div className={styles.listControls}>
         {userLoading ? (

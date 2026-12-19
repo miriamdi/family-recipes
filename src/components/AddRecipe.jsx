@@ -5,6 +5,7 @@ import { parseRecipeText as parseRecipeTextPure, buildPreviewText } from '../lib
 import { supabase, useSupabase as libUseSupabase } from '../lib/supabaseClient';
 import { getEmojiForName, stripLeadingEmoji, splitTitleEmoji, resolveTitleEmoji } from '../lib/emojiUtils';
 import { formatAmountToFraction, parseAmountToDecimal } from '../lib/formatUtils';
+import { MEAL_LUNCH, MEAL_DINNER, MEAL_TAGS, withMealTag } from '../lib/meals';
 // Shared default: a new [] on every render would re-trigger the [recipes] effects forever (render + fetch loop).
 const NO_RECIPES = [];
 export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, initialData = null, onRecipeAdded = null, onSave = null, onCancel = null, user = null, displayName = null, userLoading = false, useSupabase: useSupabaseProp = false, initialImportText = null, initialTitle = null, buttonLabel = null }) {
@@ -641,6 +642,13 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
             inserted = res.data;
           }
 
+          // Older deployments of the recipe-submit function don't store tags: save them directly.
+          if (inserted?.id && payload.tags.length && !(Array.isArray(inserted.tags) && inserted.tags.length)) {
+            const { data: tagged, error: tagErr } = await supabase.from('recipes').update({ tags: payload.tags }).eq('id', inserted.id).select().single();
+            if (tagErr) console.warn('Saving tags after insert failed:', tagErr.message || tagErr);
+            else if (tagged) inserted = tagged;
+          }
+
           // Ensure the UI-facing recipe preserves `servings_text` when provided by the form payload.
           console.debug('recipe-submit inserted result:', inserted);
           const uiRecipe = inserted ? { ...inserted, prepTime: inserted.prep_time, cookTime: inserted.cook_time, servings_text: payload.servings_text ?? inserted.servings_text ?? null } : null;
@@ -903,6 +911,27 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
                 <option value={category}>{category}</option>
               )}
             </select>
+          </div>
+
+          <div className={styles.formGroup}>
+            <label>ארוחה בתפריט השבועי</label>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+              {[
+                ['', 'לא (לחם, קינוח, תוספת...)'],
+                [MEAL_LUNCH, 'ארוחת צהריים (עם חלבון)'],
+                [MEAL_DINNER, 'ארוחת ערב (פיצה, פנקייק...)'],
+              ].map(([value, label]) => (
+                <label key={value || 'none'} style={{ display: 'flex', gap: 6, alignItems: 'center', fontWeight: 400 }}>
+                  <input
+                    type="radio"
+                    name="meal-tag"
+                    checked={(MEAL_TAGS.find(m => tags.includes(m)) || '') === value}
+                    onChange={() => setTags(prev => withMealTag(prev, value))}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
           </div>
 
           <div className={styles.formGroup}>
