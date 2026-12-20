@@ -85,31 +85,14 @@ function AuthControls({ user, setUser, displayName, setDisplayName, userLoading 
     setUser(null);
   };
 
-  const updateDisplayName = async () => {
-    if (!user) return;
-    const name = window.prompt('עדכן את שם התצוגה שלך', displayName || '');
-    if (!name) return;
-    try {
-      const { error } = await supabase.from('profiles').upsert(
-        { user_id: user.id, display_name: name.trim() },
-        { onConflict: 'user_id' }
-      );
-      if (error) throw error;
-      setDisplayName(name.trim());
-    } catch (err) {
-      console.error('Failed to update display name', err);
-      alert('שגיאה בעדכון השם');
-    }
-  };
 
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       {user ? (
         <>
-          <span className="header-user">{displayName || user.email}</span>
-          <button className="header-pill" onClick={updateDisplayName}>
-            {displayName ? 'לשנות שם' : 'להגדיר שם'}
-          </button>
+          <Link to="/me" className="header-pill" title="החשבון שלי: שם, המתכונים והתמונות שלי">
+            <Icon name="chefHat" />{displayName || 'החשבון שלי'}
+          </Link>
           <button className="header-pill" onClick={logout}>התנתקות</button>
         </>
       ) : (
@@ -243,7 +226,7 @@ function App({ children }) {
               routeChild.props.element &&
               React.isValidElement(routeChild.props.element)
             ) {
-              const newElement = React.cloneElement(routeChild.props.element, { user, displayName, userLoading: authLoading });
+              const newElement = React.cloneElement(routeChild.props.element, { user, displayName, setDisplayName, userLoading: authLoading });
               return React.cloneElement(routeChild, { ...routeChild.props, element: newElement });
             }
             return routeChild;
@@ -252,7 +235,7 @@ function App({ children }) {
         }
 
         return React.isValidElement(child)
-          ? React.cloneElement(child, { user, displayName, userLoading: authLoading })
+          ? React.cloneElement(child, { user, displayName, setDisplayName, userLoading: authLoading })
           : child;
       })}
 

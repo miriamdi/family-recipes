@@ -6,6 +6,7 @@ import RecipeDetail from './components/RecipeDetail';
 import QuickSubmit from './components/QuickSubmit';
 import SubmissionsInbox from './components/SubmissionsInbox';
 import SiteStats from './components/SiteStats';
+import MyAccount from './components/MyAccount';
 
 function RecipeDetailWithParams(props) {
   const { id } = useParams();
@@ -22,6 +23,7 @@ export default function AppRouter(props) {
           <Route path="/send" element={<QuickSubmit {...props} />} />
           <Route path="/inbox" element={<SubmissionsInbox {...props} />} />
           <Route path="/stats" element={<SiteStats {...props} />} />
+          <Route path="/me" element={<MyAccount {...props} />} />
         </Routes>
       </App>
     </HashRouter>

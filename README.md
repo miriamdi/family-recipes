@@ -13,6 +13,7 @@ React + Vite, data in Supabase, hosted on GitHub Pages.
 - **Email alerts** to the admin (optional): on every new submission, and when someone not on the family list asks to log in
 - **Weekly menu**: lunch and dinner for each day, plus a dessert and a bread, picked from the recipes
 - **Stats page**: visits, popular recipes and searches
+- **My account** (click your name at the top): change your display name, and see the recipes you added or edited and the photos you uploaded
 
 ## Who can do what
 
@@ -58,7 +59,7 @@ Supabase holds the recipes, the logins and the photos.
 1. In Supabase, click **New project**. Pick any name and a region near you. Save the database password somewhere safe.
 2. Open **Project Settings → API** and keep this page open. You'll need the **Project URL** and the **anon** (public) key in step 7.
    Leave the **service_role** key where it is: it is secret and must never go in the website or GitHub.
-3. Create the database. In the left menu open **SQL Editor**. For each file in [`supabase/setup/`](supabase/setup), in order (`01`, `02`, `04`, `05`, `06`, `08`, then `09`):
+3. Create the database. In the left menu open **SQL Editor**. For each file in [`supabase/setup/`](supabase/setup), in order (`01`, `02`, `04`, `05`, `06`, `08`, `09`, then `11`):
    1. Open the file on GitHub and copy all its text.
    2. Paste it into a new query in the SQL Editor.
    3. Replace every `admin@example.com` with your own email, in lowercase.
@@ -180,7 +181,7 @@ npm run dev                  # http://localhost:5173
 
 | Path | What's there |
 |---|---|
-| `src/components/` | Pages and UI (recipe list, recipe page, add-recipe form, inbox, send page, stats) |
+| `src/components/` | Pages and UI (recipe list, recipe page, add-recipe form, inbox, send page, stats, my account) |
 | `src/lib/` | Supabase client, settings, amount formatting, the text-import reader |
 | `supabase/setup/` | Database setup, run once in order |
 | `supabase/functions/` | Edge Functions (`recipe-submit`, `reaction-upsert`) |
