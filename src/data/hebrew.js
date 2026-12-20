@@ -1,5 +1,5 @@
 export const hebrew = {
-  title: "בלוג מתכונים",
+  title: "בלוג מתכונים דיסין",
   subtitle: "רעיון של נומי",
   viewRecipe: "",
   backToRecipes: "חזרה למתכונים",
