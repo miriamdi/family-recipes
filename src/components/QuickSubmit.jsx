@@ -102,6 +102,7 @@ export default function QuickSubmit({ displayName }) {
   return (
     <div className="qs">
       <form className="qs-card" onSubmit={send}>
+        <Link to="/" className="qs-home">→ חזרה לכל המתכונים</Link>
         <h1>שליחת מתכון</h1>
         <p className="qs-hint">אפשר לכתוב, להדביק, או פשוט לצלם את המתכון. אנחנו כבר נסדר אותו.</p>
 

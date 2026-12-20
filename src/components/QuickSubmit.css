@@ -144,6 +144,22 @@
   width: 100%;
 }
 
+.qs-home {
+  align-self: flex-start;
+  background: #ecf0f1;
+  color: #2c3e50;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.qs-home:hover {
+  background: #bdc3c7;
+}
+
 .qs-back {
   margin-top: 16px;
   color: var(--brand);
