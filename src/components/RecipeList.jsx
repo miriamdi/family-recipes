@@ -34,7 +34,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
   const [loading, setLoading] = useState(true);
   const [recipeImages, setRecipeImages] = useState({});  // recipe_id -> array of images
   const [reactions, setReactions] = useState({});
-  const [sortBy, setSortBy] = useState('newest');
+  const [sortBy, setSortBy] = useState('recommended');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [activeTag, setActiveTag] = useState('');
@@ -260,6 +260,11 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
   if (sortBy === 'name') sortedRecipes.sort(byName);
   else if (sortBy === 'popularity') sortedRecipes.sort((a, b) => (getLikes(b) - getLikes(a)) || byName(a, b));
   else if (sortBy === 'newest') sortedRecipes.sort(byNewest);
+  else if (sortBy === 'recommended') {
+    // Recipes with a photo first, then without; newest first inside each group
+    const hasPhoto = (r) => ((recipeImages[r.id] || []).length > 0 ? 1 : 0);
+    sortedRecipes.sort((a, b) => (hasPhoto(b) - hasPhoto(a)) || byNewest(a, b));
+  }
 
   const groups = {};
   (filteredRecipes || []).forEach(r => {
@@ -319,6 +324,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
         <div className={styles.sortContainer}>
           <label className={styles.sortLabel}>סדר לפי:</label>
           <select className={styles.sortSelect} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
+            <option value="recommended">מומלץ</option>
             <option value="category">קטגוריה</option>
             <option value="newest">חדש ביותר</option>
             <option value="name">שם (א-ת)</option>
