@@ -82,6 +82,19 @@ $$;
 REVOKE ALL ON FUNCTION public.log_site_event(text, text, text, uuid, text, text) FROM public;
 GRANT EXECUTE ON FUNCTION public.log_site_event(text, text, text, uuid, text, text) TO anon, authenticated;
 
+-- How many times each recipe was opened, for the eye counter on recipe cards and pages.
+CREATE OR REPLACE FUNCTION public.get_recipe_views()
+RETURNS TABLE (recipe_id uuid, views bigint)
+LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT recipe_id, count(*) FROM public.site_events
+  WHERE kind = 'view' AND recipe_id IS NOT NULL
+  GROUP BY recipe_id;
+$$;
+REVOKE ALL ON FUNCTION public.get_recipe_views() FROM public;
+GRANT EXECUTE ON FUNCTION public.get_recipe_views() TO anon, authenticated;
+
 -- All the numbers for the stats page, as one JSON object.
 --   p_days: how many days back (NULL = since the start). "Trending" always compares the last
 --           7 days with the 7 before; the recipe book's growth, times and ingredients are all-time.

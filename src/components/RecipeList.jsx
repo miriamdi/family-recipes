@@ -12,7 +12,7 @@ import { getFamilyKey } from '../lib/familySubmit';
 import { isAdminUser } from '../lib/config';
 import WeeklyMenu from './WeeklyMenu';
 import { poolFor } from '../lib/meals';
-import { logSearch } from '../lib/analytics';
+import { logSearch, fetchRecipeViews } from '../lib/analytics';
 import Icon from './Icon';
 
 // One-color line icon before each category title
@@ -34,6 +34,13 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
   const [loading, setLoading] = useState(true);
   const [recipeImages, setRecipeImages] = useState({});  // recipe_id -> array of images
   const [reactions, setReactions] = useState({});
+  const [viewCounts, setViewCounts] = useState({});   // recipe_id -> times opened
+
+  useEffect(() => {
+    let alive = true;
+    fetchRecipeViews().then(v => { if (alive) setViewCounts(v); });
+    return () => { alive = false; };
+  }, []);
   const [sortBy, setSortBy] = useState('recommended');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
@@ -412,9 +419,14 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                                 ))}
                               </div>
                             )}
-                            <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} data-liked={r.liked ? 'true' : undefined} aria-pressed={!!r.liked} aria-label={`לאהוב ${displayTitle(recipe.title)}`}>
+                            <div className={styles.cardActions}>
+                              <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} data-liked={r.liked ? 'true' : undefined} aria-pressed={!!r.liked} aria-label={`לאהוב ${displayTitle(recipe.title)}`}>
                               <Icon name="heart" /> {r.likes || 0}
                             </button>
+                              <span className={styles.viewCount} title="צפיות" aria-label={`${viewCounts[recipe.id] || 0} צפיות`}>
+                                <Icon name="eye" /> {viewCounts[recipe.id] || 0}
+                              </span>
+                            </div>
                           </div>
                         </Link>
                       );
@@ -462,9 +474,14 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                                 ))}
                       </div>
                     )}
-                    <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} data-liked={r.liked ? 'true' : undefined} aria-pressed={!!r.liked} aria-label={`לאהוב ${displayTitle(recipe.title)}`}>
+                    <div className={styles.cardActions}>
+                      <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} data-liked={r.liked ? 'true' : undefined} aria-pressed={!!r.liked} aria-label={`לאהוב ${displayTitle(recipe.title)}`}>
                       <Icon name="heart" /> {r.likes || 0}
                     </button>
+                      <span className={styles.viewCount} title="צפיות" aria-label={`${viewCounts[recipe.id] || 0} צפיות`}>
+                        <Icon name="eye" /> {viewCounts[recipe.id] || 0}
+                      </span>
+                    </div>
                   </div>
                 </Link>
               );

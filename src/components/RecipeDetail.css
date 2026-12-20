@@ -52,6 +52,7 @@
   border-radius: 10px;
 }
 
+.view-count { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); padding: 0 4px; }
 .reaction-button {
   display: inline-flex;
   align-items: center;

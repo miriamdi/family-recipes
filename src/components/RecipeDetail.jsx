@@ -8,7 +8,7 @@ import { processImageForUpload } from '../lib/imageUtils';
 import { splitTitleEmoji } from '../lib/emojiUtils';
 import BackLink from './BackLink';
 import Icon from './Icon';
-import { logCooked, logShare, whatsappShareUrl } from '../lib/analytics';
+import { logCooked, logShare, whatsappShareUrl, fetchRecipeViews } from '../lib/analytics';
 import { formatAmountToFraction, parseAmountToDecimal, formatMinutesHebrew, splitNumberParts, agreeWithAmount, convertScaledUnit, roundAmount, isApproximate, servingsFromRow } from '../lib/formatUtils';
 import ImageUploader from './ImageUploader';
 import FamilyPhotoUpload from './FamilyPhotoUpload';
@@ -55,6 +55,13 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   const [message, setMessage] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
   const [reactions, setReactions] = useState({});
+  const [views, setViews] = useState(null);   // times this recipe was opened
+
+  useEffect(() => {
+    let alive = true;
+    fetchRecipeViews().then(v => { if (alive) setViews(v[recipeId] || 0); });
+    return () => { alive = false; };
+  }, [recipeId]);
   const [isEditing, setIsEditing] = useState(false);
   // Recipe scaling (half / double / any factor). Kept only in memory, so a refresh returns to the original.
   const [scale, setScale] = useState(1);
@@ -663,8 +670,11 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
         <button onClick={() => handleReaction()} className="reaction-button" data-liked={reactions[recipe.id]?.liked ? 'true' : undefined}><Icon name="heart" /> { (reactions[recipe.id] && reactions[recipe.id].likes) || 0 }</button>
+        {views != null && (
+          <span className="view-count" title="צפיות" aria-label={`${views} צפיות`}><Icon name="eye" /> {views}</span>
+        )}
         <a
           className="reaction-button"
           href={whatsappShareUrl(recipe.id, titleName)}

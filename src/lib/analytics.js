@@ -67,6 +67,19 @@ export function logMenuSwap(removedRecipeId) {
   if (removedRecipeId && UUID_RE.test(removedRecipeId)) send({ p_kind: 'menu_swap', p_recipe_id: removedRecipeId });
 }
 
+// Views per recipe ({ [recipeId]: count }) for the eye counter. One request per page load, shared.
+let viewsPromise = null;
+export function fetchRecipeViews() {
+  if (!supabase) return Promise.resolve({});
+  if (!viewsPromise) {
+    viewsPromise = supabase.rpc('get_recipe_views').then(({ data, error }) => {
+      if (error) { viewsPromise = null; return {}; }
+      return Object.fromEntries((data || []).map(r => [r.recipe_id, Number(r.views)]));
+    });
+  }
+  return viewsPromise;
+}
+
 export function whatsappShareUrl(recipeId, title) {
   const link = `${window.location.origin}${import.meta.env.BASE_URL}#/recipe/${recipeId}?${SHARE_MARK}`;
   return `https://wa.me/?text=${encodeURIComponent(`${title}\n${link}`)}`;

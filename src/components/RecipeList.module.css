@@ -230,6 +230,8 @@
 }
 .tag:hover { border-color: var(--light-border); background: var(--chip-bg); }
 
+.cardActions { display: flex; align-items: center; gap: 10px; }
+.viewCount { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.9rem; }
 .reactionButton {
   display: inline-flex;
   align-items: center;
