@@ -236,7 +236,7 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   margin: 14px auto 24px;
   padding: 12px 16px;
   border-radius: 24px;
-  background: linear-gradient(135deg, #fbe8ee 0%, #fbf3ea 50%, #e2eff0 100%);
+  background: linear-gradient(135deg, #e2eff0 0%, #fbf3ea 50%, #fbe8ee 100%);
   border: 1px solid rgba(var(--pink-rgb), 0.18);
   box-shadow: var(--card-shadow);
 }
