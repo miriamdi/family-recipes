@@ -5,7 +5,7 @@ import { getFamilyKey } from '../lib/familySubmit';
 import { isAdminUser } from '../lib/config';
 import { displayTitle } from '../lib/emojiUtils';
 import {
-  DAY_NAMES, currentWeekStart, dayDate, poolFor, randomMenu, randomForSlot, slotKey, slotKind,
+  DAY_NAMES, LEFTOVERS, additionsKey, currentWeekStart, dayDate, poolFor, randomMenu, randomForSlot, slotKey, slotKind,
 } from '../lib/meals';
 import styles from './WeeklyMenu.module.css';
 
@@ -40,7 +40,8 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
 
   const [menu, setMenu] = useState(null);
   const [error, setError] = useState('');
-  const [editing, setEditing] = useState('');      // slot key whose picker is open
+  const [editing, setEditing] = useState('');      // slot key whose recipe picker is open
+  const [adding, setAdding] = useState('');        // slot key whose "add a dish" picker is open
   const [hidden, setHidden] = useState(() => {
     try { return localStorage.getItem(HIDE_STORAGE) === '1'; } catch { return false; }
   });
@@ -88,6 +89,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
     const previous = menu;
     setMenu(replace ? changes : { ...menu, ...changes });
     setEditing('');
+    setAdding('');
     const { data, error: err } = await supabase.rpc('set_weekly_menu', {
       p_key: familyKey,
       p_device: deviceId,
@@ -118,36 +120,77 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
   const today = new Date().getDay();
   const end = dayDate(weekStart, 6);
 
-  const renderSlot = (key, label) => {
+  const recipeLink = (r) => (
+    <Link to={`/recipe/${r.id}`} className={styles.recipeLink}>{displayTitle(r.title, r.image)}</Link>
+  );
+
+  const renderSlot = (key) => {
     const kind = slotKind(key);
-    const recipe = byId[menu[key]];
+    const isMeal = kind === 'lunch' || kind === 'dinner';
+    const value = menu[key];
+    const recipe = byId[value];
     const pool = poolFor(kind, recipes);
+    const addKey = additionsKey(key);
+    const extras = isMeal && Array.isArray(menu[addKey]) ? menu[addKey] : [];
+    const additionPool = isMeal ? poolFor('addition', recipes) : [];
+
     return (
       <div className={styles.slot} key={key}>
-        <span className={styles.slotLabel}>{label ?? `${KIND_ICON[kind]} ${KIND_LABEL[kind]}`}</span>
+        <div className={styles.slotHead}>
+          <span className={styles.slotLabel}>{KIND_ICON[kind]} {KIND_LABEL[kind]}</span>
+          <span className={styles.slotActions}>
+            {(pool.length > 0 || isMeal) && (
+              <button type="button" title="לבחור מתכון אחר" aria-label="לבחור מתכון אחר" onClick={() => setEditing(editing === key ? '' : key)}>✏️</button>
+            )}
+            {pool.length > 1 && (
+              <button type="button" title="הגרלה" aria-label="להגריל מתכון אחר" onClick={() => save({ [key]: randomForSlot(key, menu, recipes) })}>🎲</button>
+            )}
+            {isMeal && additionPool.length > 0 && (
+              <button type="button" title="להוסיף מנה" aria-label="להוסיף מנה" onClick={() => setAdding(adding === key ? '' : key)}>➕</button>
+            )}
+          </span>
+        </div>
+
         {editing === key ? (
           <select
             className={styles.picker}
             autoFocus
-            value={recipe ? recipe.id : ''}
+            value={value || ''}
             onChange={e => save({ [key]: e.target.value || null })}
             onBlur={() => setEditing('')}
           >
             <option value="">— בלי —</option>
+            {isMeal && <option value={LEFTOVERS}>🍲 שאריות</option>}
             {pool.map(r => <option key={r.id} value={r.id}>{displayTitle(r.title, r.image)}</option>)}
           </select>
+        ) : value === LEFTOVERS ? (
+          <span className={styles.leftovers}>🍲 שאריות</span>
         ) : recipe ? (
-          <Link to={`/recipe/${recipe.id}`} className={styles.recipeLink}>{displayTitle(recipe.title, recipe.image)}</Link>
+          recipeLink(recipe)
         ) : (
           <span className={styles.empty}>{pool.length ? '—' : 'אין מתכונים מתאימים'}</span>
         )}
-        {pool.length > 0 && editing !== key && (
-          <span className={styles.slotActions}>
-            <button type="button" title="לבחור מתכון אחר" aria-label="לבחור מתכון אחר" onClick={() => setEditing(key)}>✏️</button>
-            {pool.length > 1 && (
-              <button type="button" title="הגרלה" aria-label="להגריל מתכון אחר" onClick={() => save({ [key]: randomForSlot(key, menu, recipes) })}>🎲</button>
-            )}
-          </span>
+
+        {extras.map((id, i) => byId[id] && (
+          <div className={styles.extra} key={`${id}-${i}`}>
+            <span aria-hidden="true">+</span>
+            {recipeLink(byId[id])}
+            <button type="button" className={styles.removeExtra} title="להסיר" aria-label="להסיר מנה"
+              onClick={() => save({ [addKey]: extras.filter((_, j) => j !== i) })}>×</button>
+          </div>
+        ))}
+
+        {adding === key && (
+          <select
+            className={styles.picker}
+            autoFocus
+            value=""
+            onChange={e => e.target.value && save({ [addKey]: [...extras, e.target.value] })}
+            onBlur={() => setAdding('')}
+          >
+            <option value="">+ מנה נוספת…</option>
+            {additionPool.map(r => <option key={r.id} value={r.id}>{displayTitle(r.title, r.image)}</option>)}
+          </select>
         )}
       </div>
     );
@@ -164,7 +207,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
       </div>
 
       {!hidden && (
-        <>
+        <div className={styles.board}>
           <div className={styles.days}>
             {DAY_NAMES.map((name, day) => (
               <div key={day} className={`${styles.day} ${day === today ? styles.today : ''}`}>
@@ -178,7 +221,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
             {renderSlot('dessert')}
             {renderSlot('bread')}
           </div>
-        </>
+        </div>
       )}
     </section>
   );

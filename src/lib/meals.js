@@ -10,6 +10,10 @@ export const MEAL_TAGS = [MEAL_LUNCH, MEAL_DINNER];
 
 export const DESSERT_CATEGORY = 'קינוחים';
 export const BREAD_CATEGORY = 'מאפים ולחמים';
+export const DRINKS_CATEGORY = 'משקאות';
+
+// A meal slot can hold this instead of a recipe id: eat what's left from earlier.
+export const LEFTOVERS = 'leftovers';
 
 export const DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 
@@ -35,12 +39,16 @@ export function poolFor(kind, recipes) {
   // Pancakes or pizza filed under desserts/breads are meals, not the week's dessert/bread.
   if (kind === 'dessert') return list.filter(r => cat(r) === DESSERT_CATEGORY && !getMealTag(r));
   if (kind === 'bread') return list.filter(r => cat(r) === BREAD_CATEGORY && !getMealTag(r));
+  // Extra dishes next to a meal (e.g. meatballs + bread): any food that isn't a dessert or a drink.
+  if (kind === 'addition') return list.filter(r => cat(r) !== DESSERT_CATEGORY && cat(r) !== DRINKS_CATEGORY);
   return [];
 }
 
 // Slot keys stored in the menu object: '0-lunch' ... '6-dinner', 'dessert', 'bread'.
 export const slotKey = (day, kind) => `${day}-${kind}`;
 export const slotKind = (key) => (key.includes('-') ? key.split('-')[1] : key);
+// Extra dishes of a meal slot are stored as an array under '<slot>-add', e.g. '3-lunch-add'.
+export const additionsKey = (key) => `${key}-add`;
 
 // Sunday of the current week, as YYYY-MM-DD in local time.
 export function currentWeekStart(now = new Date()) {
