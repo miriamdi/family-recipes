@@ -145,9 +145,6 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
             {pool.length > 1 && (
               <button type="button" title="הגרלה" aria-label="להגריל מתכון אחר" onClick={() => save({ [key]: randomForSlot(key, menu, recipes) })}>🎲</button>
             )}
-            {isMeal && additionPool.length > 0 && (
-              <button type="button" title="להוסיף מנה" aria-label="להוסיף מנה" onClick={() => setAdding(adding === key ? '' : key)}>➕</button>
-            )}
           </span>
         </div>
 
@@ -179,6 +176,10 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
               onClick={() => save({ [addKey]: extras.filter((_, j) => j !== i) })}>×</button>
           </div>
         ))}
+
+        {isMeal && additionPool.length > 0 && adding !== key && (
+          <button type="button" className={styles.addButton} title="להוסיף מנה" aria-label="להוסיף מנה" onClick={() => setAdding(key)}>➕</button>
+        )}
 
         {adding === key && (
           <select
