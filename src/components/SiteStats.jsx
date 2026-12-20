@@ -449,7 +449,7 @@ export default function SiteStats() {
 
           {/* 4. Visits */}
           <Section title="כניסות לאתר">
-            <div className={styles.tiles}>
+            <div className={`${styles.tiles} ${styles.tilesFive}`}>
               <StatTile label="כניסות לדפים" value={fmt(t.views)} note={days !== 1 ? `היום: ${fmt(t.today_views)}` : null} />
               <StatTile label="מבקרים שונים" value={fmt(t.visitors)} note={`${fmt(t.new_visitors)} חדשים · ${fmt(t.returning_visitors)} חוזרים`} />
               <StatTile label="פתיחות מתכונים" value={fmt(t.recipe_views)} note={`${fmt(t.recipes_opened)} מתוך ${fmt(t.recipes_total)} מתכונים`} />
@@ -475,7 +475,7 @@ export default function SiteStats() {
               </Card>
 
               {byDay.length > 1 && (
-                <Card wide title="כניסות לפי יום">
+                <Card wide title="כניסות לפי תאריך">
                   <BarChart
                     caption="כניסות לפי תאריך"
                     items={byDay.map(d => ({ key: d.day, label: shortDate(d.day), title: `${shortDate(d.day)} · ${fmt(d.visitors)} מבקרים`, value: d.views }))}
