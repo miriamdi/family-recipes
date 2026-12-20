@@ -77,6 +77,9 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allowed, recipesLoading, hidden, weekStart, user?.id]);
 
+  // Defined before the early returns below: the closed state's button needs it.
+  const toggleHidden = () => setHidden(h => !h);
+
   if (!allowed) return null;
   if (hidden) {
     return (
@@ -120,8 +123,6 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
     }
     if (data) setMenu(data);
   };
-
-  const toggleHidden = () => setHidden(h => !h);
 
   const newMenu = () => {
     if (!window.confirm('להגריל תפריט חדש לכל השבוע? התפריט הנוכחי שלך יוחלף.')) return;
