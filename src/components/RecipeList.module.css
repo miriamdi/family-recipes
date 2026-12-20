@@ -71,11 +71,11 @@
 .ghostButton { border-radius: 999px; padding: 7px 14px; }
 
 .randomRow {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  flex-wrap: wrap;
-  margin: -4px 0 28px;
+  max-width: 660px;
+  margin: -4px auto 28px;
 }
 
 @media (max-width: 600px) {
@@ -108,6 +108,19 @@
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.93rem;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.25;
+}
+@media (max-width: 600px) {
+  .randomRow { gap: 8px; }
+  .randomButton {
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 6px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+  }
 }
 .randomButton:hover { background: var(--accent-soft); border-color: var(--accent); }
 
