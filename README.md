@@ -10,7 +10,7 @@ React + Vite, data in Supabase, hosted on GitHub Pages.
 - **Family send link**: relatives send a recipe as text or photos, with no account. It waits in the admin's inbox until approved.
 - **Import from text**: paste a WhatsApp message or a web page and the form fills itself (title, ingredients, amounts, steps, times)
 - **Logins by email link**: no passwords. Only emails on the family list can log in.
-- **Email alert** to the admin on every new submission (optional)
+- **Email alerts** to the admin (optional): on every new submission, and when someone not on the family list asks to log in
 - **Weekly menu**: lunch and dinner for each day, plus a dessert and a bread, picked from the recipes
 - **Stats page**: visits, popular recipes and searches
 
@@ -64,7 +64,7 @@ Supabase holds the recipes, the logins and the photos.
    3. Replace every `admin@example.com` with your own email, in lowercase.
    4. Click **Run**. It should say "Success". If one fails, fix it before moving to the next.
 
-   `07_email_notifications.sql` is optional (see step 8).
+   `07_email_notifications.sql` and `10_access_requests.sql` are optional email alerts (see step 8).
 
 These files create all the tables, permissions, the photo storage and the inbox, so nothing else needs to be set up by hand.
 
