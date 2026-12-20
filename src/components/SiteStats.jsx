@@ -11,7 +11,7 @@ import Icon from './Icon';
 // Order: what the whole family enjoys first (what's hot, the recipe book), then how the site is used,
 // and the visit numbers last.
 
-const REFRESH_MS = 60 * 60 * 1000;
+const REFRESH_MS = 24 * 60 * 60 * 1000;
 const RANGES = [
   { days: 1, label: 'היום' },
   { days: 7, label: '7 ימים' },
@@ -39,11 +39,10 @@ const shortDate = (iso) => {
   const [y] = String(iso).slice(0, 4).split('-');
   return `${Number(d)}.${Number(m)}.${y.slice(2)}`;
 };
-const timeAgo = (date) => {
-  const m = Math.round((Date.now() - new Date(date).getTime()) / 60000);
-  if (m < 1) return 'עכשיו';
-  if (m < 60) return `לפני ${m} דק׳`;
-  return `לפני ${Math.round(m / 60)} שע׳`;
+const stamp = (date) => {
+  const d = new Date(date);
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${d.getDate()}.${d.getMonth() + 1}.${String(d.getFullYear()).slice(2)} בשעה ${hm}`;
 };
 const minutes = (n) => formatMinutesHebrew(n) || '—';
 const recipeLink = (r) => <Link to={`/recipe/${r.id}`}>{displayTitle(r.title)}</Link>;
@@ -229,7 +228,6 @@ export default function SiteStats() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState(null);
-  const [, setTick] = useState(0);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -253,12 +251,6 @@ export default function SiteStats() {
       clearInterval(timer);
     };
   }, [load]);
-
-  // Keeps the "updated … ago" text current.
-  useEffect(() => {
-    const t = setInterval(() => setTick(x => x + 1), 60 * 1000);
-    return () => clearInterval(t);
-  }, []);
 
   const growth = useMemo(() => growthSeries(data?.growth || [], growthStep), [data, growthStep]);
 
@@ -292,7 +284,7 @@ export default function SiteStats() {
           ))}
         </div>
         <div className={styles.updated}>
-          {updatedAt ? `עודכן ${timeAgo(updatedAt)} · מתעדכן אוטומטית כל שעה` : ''}
+          {updatedAt ? `עודכן ${stamp(updatedAt)} · מתעדכן אוטומטית פעם ביום` : ''}
           <button className={styles.refresh} onClick={load} aria-label="רענון">↻</button>
         </div>
       </div>
