@@ -5,7 +5,8 @@ import { displayTitle } from '../lib/emojiUtils';
 import Icon from './Icon';
 import styles from './MyAccount.module.css';
 
-// "החשבון שלי" (#/me): the logged-in person's name (editable), the recipes they added,
+// "החשבון שלי" (#/me): the logged-in person's name (editable), the recipes they added
+// (recipes approved from the inbox for someone else are listed apart, under that person's name),
 // the recipes they edited (recipe_edits, 11_recipe_edits.sql) and the photos they uploaded.
 
 const formatDate = (iso) => {
@@ -38,6 +39,7 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
   const name = draft ?? displayName ?? '';
   const [nameState, setNameState] = useState('');   // '', 'saving', 'saved', 'error'
   const [added, setAdded] = useState([]);
+  const [forOthers, setForOthers] = useState([]);   // approved from the inbox: uploader_name is someone else
   const [edited, setEdited] = useState([]);
   const [photos, setPhotos] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,13 +51,22 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
     (async () => {
       setLoading(true);
       const [addedRes, editsRes, photosRes] = await Promise.all([
-        supabase.from('recipes').select('id, title, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('recipes').select('id, title, created_at, uploader_name').eq('user_id', user.id).order('created_at', { ascending: false }),
         supabase.from('recipe_edits').select('recipe_id, edited_at').eq('user_id', user.id).order('edited_at', { ascending: false }).limit(500),
         supabase.from('recipe_images').select('id, recipe_id, image_url, created_at').eq('uploaded_by_user_id', user.id).order('created_at', { ascending: false }),
       ]);
       if (cancelled) return;
 
-      setAdded((addedRes.data || []).map(r => ({ id: r.id, title: r.title, date: r.created_at })));
+      const mine = [];
+      const others = [];
+      const myName = (displayName || '').trim();
+      (addedRes.data || []).forEach(r => {
+        const by = (r.uploader_name || '').trim();
+        const row = { id: r.id, title: r.title, date: r.created_at, by };
+        (by && by !== myName ? others : mine).push(row);
+      });
+      setAdded(mine);
+      setForOthers(others);
 
       // Latest edit per recipe, then the titles of those recipes
       if (editsRes.error) {
@@ -82,7 +93,7 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
       setLoading(false);
     })();
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, displayName]);
 
   const navigate = useNavigate();
   const logout = async () => {
@@ -165,6 +176,14 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
             <h2 className={styles.cardTitle}><Icon name="book" /> מתכונים שהעליתי</h2>
             <RecipeRows items={added} dateLabel="הועלה" empty="עוד לא העלית מתכונים." />
           </section>
+
+          {forOthers.length > 0 && (
+            <section className={styles.card}>
+              <h2 className={styles.cardTitle}><Icon name="inbox" /> מתכונים שהעליתי בשביל אחרים</h2>
+              <p className={styles.note}>מתכונים שאושרו מתיבת ההצעות. באתר הם מופיעים בשם השולח.</p>
+              <RecipeRows items={forOthers.map(r => ({ ...r, title: `${displayTitle(r.title)} · מאת ${r.by}` }))} dateLabel="הועלה" empty="" />
+            </section>
+          )}
 
           <section className={styles.card}>
             <h2 className={styles.cardTitle}><Icon name="pencil" /> מתכונים שערכתי</h2>
