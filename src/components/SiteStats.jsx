@@ -37,7 +37,8 @@ const fmt = (n) => Number(n || 0).toLocaleString('he-IL');
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 const shortDate = (iso) => {
   const [, m, d] = String(iso).slice(0, 10).split('-');
-  return `${Number(d)}.${Number(m)}`;
+  const [y] = String(iso).slice(0, 4).split('-');
+  return `${Number(d)}.${Number(m)}.${y.slice(2)}`;
 };
 const timeAgo = (date) => {
   const m = Math.round((Date.now() - new Date(date).getTime()) / 60000);
@@ -264,8 +265,8 @@ export default function SiteStats() {
 
   const t = data?.totals || {};
   const byDay = data?.by_day || [];
-  const dayStep = Math.max(1, Math.ceil(byDay.length / 7));
-  const growthLabelStep = Math.max(1, Math.ceil(growth.length / 8));
+  const dayStep = Math.max(1, Math.ceil(byDay.length / 5));
+  const growthLabelStep = Math.max(1, Math.ceil(growth.length / 6));
   const periodName = RANGES.find(r => r.days === days)?.label || '';
   const inPeriod = days === 1 ? 'היום' : days ? `ב-${periodName} האחרונים` : 'מאז ההתחלה';
   const thisMonth = (() => {
@@ -485,11 +486,6 @@ export default function SiteStats() {
               )}
             </div>
           </Section>
-
-          <p className={styles.footnote}>
-            מוצגים נתונים מ-{shortDate(data.since)}. כל דפדפן נספר כמבקר אחד (בלי שמות או כתובות). הכניסות של המנהל/ת לא נספרות.
-            "בישלו" נספר כשמסמנים מצרך או שלב במתכון; "נפתחו מוואטסאפ" נספר לקישורים מכפתור השיתוף.
-          </p>
         </>
       )}
     </div>

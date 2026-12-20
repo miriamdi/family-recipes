@@ -206,4 +206,3 @@
 .rankTrack { height: 6px; background: var(--chart-track); border-radius: 3px; margin-top: 4px; overflow: hidden; }
 .rankBar { height: 100%; background: var(--chart-bar); border-radius: 3px; }
 
-.footnote { font-size: 13px; color: var(--muted); margin-top: 8px; }
