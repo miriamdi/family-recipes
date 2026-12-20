@@ -188,8 +188,8 @@ function App({ children }) {
       })}
 
       <footer className="site-credit" dir="ltr">
-        Made with <span className="site-credit__heart" aria-label="love">♥</span> by{' '}
-        <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer">{CREDIT_NAME}</a>
+        by <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer">{CREDIT_NAME}</a>{' '}
+        <span className="site-credit__heart" aria-hidden="true">♥</span>
       </footer>
     </div>
   );
