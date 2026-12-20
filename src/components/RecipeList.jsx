@@ -291,32 +291,14 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
           <Link to="/inbox" style={{ fontSize: 14 }}>📥 מתכונים שנשלחו</Link>
         )}
 
-        <div className={styles.searchArea}>
-          <div className={styles.searchRow}>
-            <input
-              placeholder="חיפוש"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className={styles.searchInput}
-            />
-            <button onClick={() => { setSearchQuery(''); setActiveCategory(''); setActiveTag(''); }} style={{ padding: '6px 10px' }}>נקה</button>
-          </div>
-          <div className={styles.randomRow}>
-          <button className={styles.randomButton} onClick={() => {
-            const pool = (filteredRecipes && filteredRecipes.length) ? filteredRecipes : allRecipes;
-            if (!pool || pool.length === 0) return;
-            const choice = pool[Math.floor(Math.random() * pool.length)];
-            navigate(`/recipe/${choice.id}`);
-          }}>מתכון אקראי</button>
-          {[['lunch', '🌞 רעיון לארוחת צהריים'], ['dinner', '🌙 רעיון לארוחת ערב']].map(([kind, label]) => (
-            <button key={kind} className={styles.randomButton} onClick={() => {
-              const pool = poolFor(kind, allRecipes);
-              if (pool.length === 0) return;
-              const choice = pool[Math.floor(Math.random() * pool.length)];
-              navigate(`/recipe/${choice.id}`);
-            }}>{label}</button>
-          ))}
-          </div>
+        <div className={styles.searchRow}>
+          <input
+            placeholder="חיפוש"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            className={styles.searchInput}
+          />
+          <button onClick={() => { setSearchQuery(''); setActiveCategory(''); setActiveTag(''); }} style={{ padding: '6px 10px' }}>נקה</button>
         </div>
 
         <div className={styles.sortContainer}>
@@ -328,6 +310,23 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             <option value="popularity">פופולריות</option>
           </select>
         </div>
+      </div>
+
+      <div className={styles.randomRow}>
+        <button className={styles.randomButton} onClick={() => {
+          const pool = (filteredRecipes && filteredRecipes.length) ? filteredRecipes : allRecipes;
+          if (!pool || pool.length === 0) return;
+          const choice = pool[Math.floor(Math.random() * pool.length)];
+          navigate(`/recipe/${choice.id}`);
+        }}>🎲 מתכון אקראי</button>
+        {[['lunch', '🌞 רעיון לארוחת צהריים'], ['dinner', '🌙 רעיון לארוחת ערב']].map(([kind, label]) => (
+          <button key={kind} className={styles.randomButton} onClick={() => {
+            const pool = poolFor(kind, allRecipes);
+            if (pool.length === 0) return;
+            const choice = pool[Math.floor(Math.random() * pool.length)];
+            navigate(`/recipe/${choice.id}`);
+          }}>{label}</button>
+        ))}
       </div>
 
       {loading ? (

@@ -36,8 +36,7 @@
   flex-wrap: wrap;
 }
 
-.searchArea { display: flex; flex-direction: column; gap: 8px; margin-left: auto; max-width: 100%; }
-.searchRow { display: flex; gap: 8px; align-items: center; }
+.searchRow { display: flex; gap: 8px; align-items: center; margin-left: auto; max-width: 100%; }
 .searchInput {
   padding: 6px 10px;
   border-radius: 6px;
@@ -46,10 +45,16 @@
   min-width: 0;
   width: 260px;
 }
-.randomRow { display: flex; gap: 8px; flex-wrap: wrap; }
+.randomRow {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: -8px 0 24px;
+}
 
 @media (max-width: 600px) {
-  .searchArea { width: 100%; margin-left: 0; }
+  .searchRow { width: 100%; margin-left: 0; }
   .searchInput { width: auto; }
 }
 
