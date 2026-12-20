@@ -275,7 +275,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
     <div className={styles.recipeList}>
       <h1 className={styles.title}>{hebrew.title}</h1>
       <p className={styles.subtitle}>{hebrew.subtitle}</p>
-      <div className={styles.flourish} aria-hidden="true"><span /><Icon name="leaf" /><span /></div>
+      <div className={styles.flourish} aria-hidden="true"><span /><Icon name="croissant" /><span /></div>
 
       <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} />
 
