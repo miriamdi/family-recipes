@@ -26,7 +26,7 @@ function getDeviceId() {
   }
 }
 const KIND_LABEL = { lunch: 'צהריים', dinner: 'ערב', dessert: 'קינוח השבוע', bread: 'לחם השבוע' };
-const KIND_ICON = { lunch: '☀️', dinner: '🌙', dessert: '🍰', bread: '🍞' };
+const KIND_ICON = { lunch: '🌞', dinner: '🌙', dessert: '🍰', bread: '🍞' };
 
 const shortDate = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
 
