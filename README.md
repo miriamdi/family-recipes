@@ -11,12 +11,14 @@ React + Vite, data in Supabase, hosted on GitHub Pages.
 - **Import from text**: paste a WhatsApp message or a web page and the form fills itself (title, ingredients, amounts, steps, times)
 - **Logins by email link**: no passwords. Only emails on the family list can log in.
 - **Email alert** to the admin on every new submission (optional)
+- **Weekly menu**: lunch and dinner for each day, plus a dessert and a bread, picked from the recipes
+- **Stats page**: visits, popular recipes and searches
 
 ## Who can do what
 
 | Who | How they get in | What they can do |
 |---|---|---|
-| Anyone | Opens the site | Read recipes, like them |
+| Anyone | Opens the site | Read recipes, like them, see the stats page |
 | Family with the send link | A private link with a secret key | Send recipes, photos and fixes to the inbox |
 | Approved family members | Log in with their email | Add and edit recipes, upload photos |
 | Admin | Logs in like members | All of the above, plus the inbox: approve or delete |
