@@ -255,18 +255,86 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .back-link svg { transition: transform 0.15s; }
 .back-link:hover svg { transform: translateX(3px); }
 
-/* Top bar: stats link on the right, login on the left */
+/* Site header: one soft banner (pale pink -> cream -> pale turquoise).
+   Home page: buttons in the corners, croissant badge, title and subtitle.
+   Other pages: a slim strip with the buttons and a small link home. */
+.site-header {
+  max-width: calc(var(--max-width) - 40px);
+  margin: 14px auto 24px;
+  padding: 12px 16px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fbe8ee 0%, #fbf3ea 50%, #e2eff0 100%);
+  border: 1px solid rgba(var(--pink-rgb), 0.18);
+  box-shadow: var(--card-shadow);
+}
 .top-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 12px 16px;
-  max-width: var(--max-width);
-  margin: 0 auto;
   font-size: 0.92rem;
 }
-/* The pink line under the top bar runs across the whole page */
-.top-bar-wrap { border-bottom: 1px solid rgba(var(--pink-rgb), 0.35); }
-.top-bar__link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+.header-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--pink-rgb), 0.3);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.header-pill:hover { background: #fff; border-color: rgba(var(--pink-rgb), 0.55); text-decoration: none; }
+.header-user { font-size: 0.88rem; color: var(--muted); }
+
+.site-header__mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--heading-color);
+}
+.site-header__mini svg { color: var(--accent); font-size: 1.3em; }
+.site-header__mini:hover { text-decoration: none; color: var(--accent); }
+
+.site-header__brand { text-align: center; padding: 4px 0 22px; }
+.site-header__badge {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--accent);
+  font-size: 2.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(var(--pink-rgb), 0.22);
+}
+.site-header__title {
+  font-family: var(--font-heading);
+  color: var(--heading-color);
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 2px;
+}
+.site-header__subtitle { color: var(--pink); font-size: 1.08rem; font-weight: 600; margin: 0; }
+
+@media (max-width: 600px) {
+  .site-header { margin: 10px 12px 18px; padding: 10px 12px; border-radius: 20px; }
+  .site-header__title { font-size: 2rem; }
+  .site-header__badge { width: 56px; height: 56px; font-size: 1.75rem; }
+  .site-header__mini span { display: none; }
+  .hide-on-phone { display: none; }
+  .header-pill { padding: 5px 12px; font-size: 0.85rem; }
+}

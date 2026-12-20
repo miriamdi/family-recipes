@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
-import { hebrew } from '../data/hebrew';
 import AddRecipe from './AddRecipe';
 import styles from './RecipeList.module.css';
 import Skeleton from './Skeleton';
@@ -285,9 +284,6 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
 
   return (
     <div className={styles.recipeList}>
-      <h1 className={styles.title}>{hebrew.title}</h1>
-      <p className={styles.subtitle}>{hebrew.subtitle}</p>
-      <div className={styles.flourish} aria-hidden="true"><span /><Icon name="croissant" /><span /></div>
 
       <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} />
 

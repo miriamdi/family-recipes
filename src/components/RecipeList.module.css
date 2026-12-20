@@ -5,41 +5,6 @@
   text-align: right;
 }
 
-.title {
-  font-family: var(--font-heading);
-  color: var(--heading-color);
-  font-size: 2.5rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  margin-bottom: 2px;
-  text-align: center;
-}
-
-.subtitle {
-  text-align: center;
-  color: var(--muted);
-  font-size: 1.05rem;
-  margin-bottom: 10px;
-}
-
-/* Under the subtitle: turquoise-to-pink ribbons around a small croissant */
-.flourish {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 0 auto 26px;
-  color: var(--accent);
-  font-size: 1.35rem;
-}
-.flourish span {
-  width: 56px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--ribbon);
-}
-.flourish span:first-child { background: linear-gradient(90deg, var(--pink), var(--accent)); }
-
 .categoryTitle {
   font-family: var(--font-heading);
   font-size: 1.4rem;
@@ -249,6 +214,5 @@
 .reactionButton[data-liked] svg { fill: currentColor; }
 
 @media (max-width: 768px) {
-  .title { font-size: 2rem; }
   .recipesGrid { grid-template-columns: 1fr; }
 }

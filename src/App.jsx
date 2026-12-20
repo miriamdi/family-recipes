@@ -7,6 +7,7 @@ import { getOrCreateProfile } from './lib/profile';
 import { Link, useLocation } from 'react-router-dom';
 import { logPageView } from './lib/analytics';
 import Icon from './components/Icon';
+import { hebrew } from './data/hebrew';
 
 const CREDIT_NAME = 'Miriam Dissen';
 const CREDIT_URL = 'https://www.linkedin.com/in/miriam-dissen/';
@@ -102,18 +103,17 @@ function AuthControls({ user, setUser, displayName, setDisplayName, userLoading 
   };
 
   return (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
       {user ? (
         <>
-          <span style={{ fontSize: 14, marginRight: 8 }}>{displayName || ''}</span>
-          <button onClick={updateDisplayName} style={{ marginRight: 8 }}>
+          <span className="header-user">{displayName || user.email}</span>
+          <button className="header-pill" onClick={updateDisplayName}>
             {displayName ? 'לשנות שם' : 'להגדיר שם'}
           </button>
-          <span style={{ fontSize: 14, marginRight: 8 }}>{user.email}</span>
-          <button onClick={logout}>התנתקות</button>
+          <button className="header-pill" onClick={logout}>התנתקות</button>
         </>
       ) : (
-        <button onClick={login}>התחברות באמצעות אימייל</button>
+        <button className="header-pill" onClick={login}>התחברות<span className="hide-on-phone">&nbsp;באמצעות אימייל</span></button>
       )}
     </div>
   );
@@ -191,12 +191,23 @@ function App({ children }) {
         </div>
       )}
 
-      <div className="top-bar-wrap">
+      {/* Soft banner: the title on the home page, a slim strip with a home link on the other pages */}
+      <header className={`site-header${pathname === '/' ? ' site-header--home' : ''}`}>
         <div className="top-bar">
-          <Link to="/stats" className="top-bar__link"><Icon name="chart" /> סטטיסטיקות</Link>
+          <Link to="/stats" className="header-pill"><Icon name="chart" /> סטטיסטיקות</Link>
+          {pathname !== '/' && (
+            <Link to="/" className="site-header__mini"><Icon name="croissant" /> <span>{hebrew.title}</span></Link>
+          )}
           <AuthControls user={user} setUser={setUser} displayName={displayName} setDisplayName={setDisplayName} userLoading={userLoading} />
         </div>
-      </div>
+        {pathname === '/' && (
+          <div className="site-header__brand">
+            <span className="site-header__badge" aria-hidden="true"><Icon name="croissant" /></span>
+            <h1 className="site-header__title">{hebrew.title}</h1>
+            <p className="site-header__subtitle">{hebrew.subtitle}</p>
+          </div>
+        )}
+      </header>
 
       {React.Children.map(children, child => {
         // If this child is a Routes element, clone its Route children so their
