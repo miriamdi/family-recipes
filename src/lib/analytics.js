@@ -34,11 +34,42 @@ async function send(params) {
   }
 }
 
-export function logPageView(pathname) {
+// Links made by the "share on WhatsApp" button end in ?s=wa (see whatsappShareUrl).
+const SHARE_MARK = 's=wa';
+
+export function logPageView(pathname, search = '') {
   if (pathname.startsWith('/stats')) return;
   const m = pathname.match(/^\/recipe\/([^/]+)/);
   const recipeId = m && UUID_RE.test(m[1]) ? m[1] : null;
   send({ p_kind: 'view', p_path: pathname, p_recipe_id: recipeId });
+  const fromWhatsApp = search.includes(SHARE_MARK) || /whatsapp/i.test(document.referrer || '');
+  if (recipeId && fromWhatsApp) send({ p_kind: 'wa_open', p_recipe_id: recipeId });
+}
+
+// The first ticked checkbox on a recipe page: someone is cooking it. Once per recipe per page load
+// (the database also keeps only one per visitor every 6 hours).
+const cooked = new Set();
+export function logCooked(recipeId) {
+  if (!recipeId || cooked.has(recipeId)) return;
+  cooked.add(recipeId);
+  send({ p_kind: 'cook', p_recipe_id: recipeId });
+}
+
+export function logShare(recipeId) {
+  if (recipeId) send({ p_kind: 'share', p_recipe_id: recipeId });
+}
+
+// Weekly menu: a whole new menu was drawn, or a recipe was taken out of a meal.
+export function logMenuRedraw() {
+  send({ p_kind: 'menu_new' });
+}
+export function logMenuSwap(removedRecipeId) {
+  if (removedRecipeId && UUID_RE.test(removedRecipeId)) send({ p_kind: 'menu_swap', p_recipe_id: removedRecipeId });
+}
+
+export function whatsappShareUrl(recipeId, title) {
+  const link = `${window.location.origin}${import.meta.env.BASE_URL}#/recipe/${recipeId}?${SHARE_MARK}`;
+  return `https://wa.me/?text=${encodeURIComponent(`${title}\n${link}`)}`;
 }
 
 export function logSearch(term) {

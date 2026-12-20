@@ -9,6 +9,7 @@ import {
 } from '../lib/meals';
 import styles from './WeeklyMenu.module.css';
 import Icon from './Icon';
+import { logMenuRedraw, logMenuSwap } from '../lib/analytics';
 
 const HIDE_STORAGE = 'weeklyMenu.hidden';
 const DEVICE_STORAGE = 'weeklyMenu.deviceId';
@@ -89,6 +90,13 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
 
   const save = async (changes, replace = false) => {
     const previous = menu;
+    // Stats: which recipes people take out of their menu (single meal slots only, not added dishes).
+    if (!replace) {
+      Object.entries(changes).forEach(([key, value]) => {
+        const old = previous[key];
+        if (typeof old === 'string' && old !== value && byId[old]) logMenuSwap(old);
+      });
+    }
     setMenu(replace ? changes : { ...menu, ...changes });
     setEditing('');
     setAdding('');
@@ -116,6 +124,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
 
   const newMenu = () => {
     if (!window.confirm('להגריל תפריט חדש לכל השבוע? התפריט הנוכחי שלך יוחלף.')) return;
+    logMenuRedraw();
     save(randomMenu(recipes), true);
   };
 

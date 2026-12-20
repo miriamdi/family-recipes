@@ -148,7 +148,16 @@ Set the meal on each recipe in the add/edit form (**ארוחה בתפריט הש
 
 ## 10. Site statistics
 
-`09_analytics.sql` (replace `admin@example.com` first) adds a public stats page at `#/stats`, linked at the top of every page as **📊 סטטיסטיקות** (anyone can open it, no login needed). It shows page views and visitors, the hours and weekdays people visit, visits per day, the most-opened recipes, what people search for, the most-liked recipes, phone vs computer, and the latest activity. Pick a period (today, 7, 30, 90 days or everything); the page reloads its numbers every hour while open (or press ↻).
+`09_analytics.sql` (replace `admin@example.com` first, run after `08`) adds a public stats page at `#/stats`, linked at the top of every page as **סטטיסטיקות** (anyone can open it, no login needed). From top to bottom:
+
+| Section | What it shows |
+|---|---|
+| מה חם עכשיו | Recipes in the book, times cooked, WhatsApp opens, typical prep time; trending this week (vs. last week, "חזר!" for comebacks), most viewed, most liked, most cooked, forgotten recipes |
+| ספר המתכונים | Categories by views, the most common ingredients, quickest and longest recipes, how the book grew (by month, week or day) |
+| איך משתמשים באתר | Searches, weekly menu use (menus made, redrawn, which recipes get swapped out), WhatsApp shares per recipe |
+| כניסות לאתר | Views, visitors (new and returning), phone vs computer, hours, weekdays, visits per day |
+
+"Cooked" counts the first ticked ingredient or step on a recipe. WhatsApp counts links made by the **שיתוף בוואטסאפ** button on each recipe. Pick a period (today, 7, 30, 90 days or everything); the page reloads every hour while open (or press ↻).
 
 Each browser is counted by a random id it keeps for itself: no names, emails or IP addresses are stored, and the admin's own visits are not counted. Counting starts when the file is run.
 

@@ -126,8 +126,8 @@ function App({ children }) {
   const [showSupabaseBanner, setShowSupabaseBanner] = useState(true);
   const [userLoading, setUserLoading] = useState(true);
 
-  const { pathname } = useLocation();
-  useEffect(() => { logPageView(pathname); }, [pathname]);
+  const { pathname, search } = useLocation();
+  useEffect(() => { logPageView(pathname, search); }, [pathname, search]);
 
   useEffect(() => {
     document.documentElement.dir = 'rtl';

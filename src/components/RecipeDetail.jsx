@@ -8,6 +8,7 @@ import { processImageForUpload } from '../lib/imageUtils';
 import { splitTitleEmoji } from '../lib/emojiUtils';
 import BackLink from './BackLink';
 import Icon from './Icon';
+import { logCooked, logShare, whatsappShareUrl } from '../lib/analytics';
 import { formatAmountToFraction, parseAmountToDecimal, formatMinutesHebrew, splitNumberParts, agreeWithAmount, convertScaledUnit, roundAmount, isApproximate, servingsFromRow } from '../lib/formatUtils';
 import ImageUploader from './ImageUploader';
 import FamilyPhotoUpload from './FamilyPhotoUpload';
@@ -664,6 +665,13 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
         <button onClick={() => handleReaction()} className="reaction-button" data-liked={reactions[recipe.id]?.liked ? 'true' : undefined}><Icon name="heart" /> { (reactions[recipe.id] && reactions[recipe.id].likes) || 0 }</button>
+        <a
+          className="reaction-button"
+          href={whatsappShareUrl(recipe.id, titleName)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => logShare(recipe.id)}
+        ><Icon name="share" /> שיתוף בוואטסאפ</a>
       </div>
 
       {(() => {
@@ -755,7 +763,8 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         </>
       ) : null}
 
-      <div className="recipe-content">
+      {/* The first ticked ingredient or step counts as "cooked it" on the stats page */}
+      <div className="recipe-content" onChange={(e) => { if (e.target.type === 'checkbox' && e.target.checked) logCooked(recipe.id); }}>
         <div className="ingredients-section">
           <h2><Icon name="basket" className="tint-accent" /> {hebrew.ingredients}</h2>
           <div className="scale-controls">
