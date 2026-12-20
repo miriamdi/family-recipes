@@ -23,7 +23,9 @@
   --random-pink: var(--pink);
   --danger: #8f2a22;
   --danger-rgb: 143,42,34;
-  --like: #b5524a;               /* a liked heart */
+  --like: var(--pink);           /* a liked heart */
+  --sun: #e07b24;                /* sun / moon icons */
+  --danger-bg: #fbeeec;
   --highlight: #f7f1e6;
   --success: var(--accent);
   --card-shadow: 0 1px 2px rgba(60,40,20,0.04), 0 6px 20px rgba(60,40,20,0.05);
@@ -34,6 +36,8 @@
   --max-width: 1200px;
   --focus: 0 0 0 3px rgba(47,111,122,0.25);
   --chip-bg: #f3eee6;
+  --heading-rgb: 91,63,44;
+  --ribbon: linear-gradient(90deg, var(--accent), var(--pink));
   --muted-border: #ece5da;
   --light-border: #e3dbcf;
   --preview-emoji-bg: #f5f0e8;
@@ -84,6 +88,12 @@ h3 { font-size: 1.05rem; font-weight: 600; }
   font-weight: 500;
 }
 
+/* One-color icon tints, so each icon keeps a single calm color */
+.tint-accent { color: var(--accent); }
+.tint-pink { color: var(--pink); }
+.tint-brown { color: var(--heading-color); }
+.tint-sun { color: var(--sun); }
+
 /* Accessible focus styles */
 :focus {
   outline: none;
@@ -103,9 +113,9 @@ h3 { font-size: 1.05rem; font-weight: 600; }
   font-weight: 600;
 }
 
-.btn-primary { background: var(--brand); color: white; box-shadow: 0 6px 18px rgba(199,91,74,0.12); }
+.btn-primary { background: var(--brand); color: white; box-shadow: 0 6px 18px rgba(var(--accent-rgb),0.12); }
 .btn-secondary { background: var(--accent); color: white; }
-.btn-ghost { background: transparent; color: var(--accent); border: 1px solid rgba(75,143,122,0.08); }
+.btn-ghost { background: transparent; color: var(--accent); border: 1px solid rgba(var(--accent-rgb),0.15); }
 
 /* Card / recipe container */
 .card {
@@ -167,7 +177,7 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .method { display:block; line-height:1.8; }
 
 /* Small decorative touches */
-.pill { display:inline-block; padding:6px 10px; border-radius:999px; background:rgba(75,143,122,0.06); color:var(--accent); font-family:var(--font-ui); font-weight:600; }
+.pill { display:inline-block; padding:6px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent); font-family:var(--font-ui); font-weight:600; }
 .muted { color:var(--muted); }
 
 .visuallyHidden { position: absolute !important; height: 1px; width: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
@@ -232,5 +242,6 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   max-width: var(--max-width);
   margin: 0 auto;
   font-size: 0.92rem;
+  border-bottom: 1px solid rgba(var(--pink-rgb), 0.35);
 }
 .top-bar__link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }

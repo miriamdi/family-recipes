@@ -15,6 +15,19 @@ import { poolFor } from '../lib/meals';
 import { logSearch } from '../lib/analytics';
 import Icon from './Icon';
 
+// One-color line icon before each category title
+const CATEGORY_ICON = {
+  'מאפים ולחמים': 'bread',
+  'מנות פתיחה': 'plate',
+  'סלטים': 'salad',
+  'מרקים': 'soup',
+  'עיקריות': 'utensils',
+  'תוספות': 'carrot',
+  'קינוחים': 'cake',
+  'משקאות': 'drink',
+  'מדריכים': 'book',
+};
+
 export default function RecipeList({ onSelectRecipe, user, displayName, userLoading }) {
   // start empty — when Supabase is configured we'll load DB results; otherwise load local fallback
   const [allRecipes, setAllRecipes] = useState([]);
@@ -262,6 +275,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
     <div className={styles.recipeList}>
       <h1 className={styles.title}>{hebrew.title}</h1>
       <p className={styles.subtitle}>{hebrew.subtitle}</p>
+      <div className={styles.flourish} aria-hidden="true"><span /><Icon name="leaf" /><span /></div>
 
       <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} />
 
@@ -326,7 +340,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             if (pool.length === 0) return;
             const choice = pool[Math.floor(Math.random() * pool.length)];
             navigate(`/recipe/${choice.id}`);
-          }}><Icon name={icon} className={styles.mealIcon} /> <span className={styles.twoLines}><span>רעיון</span><span>{label}</span></span></button>
+          }}><Icon name={icon} /> <span className={styles.twoLines}><span>רעיון</span><span>{label}</span></span></button>
         ))}
       </div>
 
@@ -357,7 +371,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
 
               return elements.map(cat => (
                 <div key={cat} style={{ marginBottom: 24 }}>
-                  <h2 className={styles.categoryTitle} style={{ cursor: 'pointer' }} onClick={() => setActiveCategory(cat === activeCategory ? '' : cat)}>{cat}</h2>
+                  <h2 className={styles.categoryTitle} style={{ cursor: 'pointer' }} onClick={() => setActiveCategory(cat === activeCategory ? '' : cat)}><Icon name={CATEGORY_ICON[cat] || 'sparkle'} className={styles.categoryIcon} /> {cat}</h2>
                   <div className={styles.recipesGrid}>
                     {(cat === 'אחרים' ? [ ...(groups['אחרים'] || []), ...otherCats.flatMap(c => groups[c] || []) ] : groups[cat] || []).map((recipe) => {
                       const r = reactions[recipe.id] || { likes: 0 };
@@ -377,8 +391,8 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                           <p className={styles.recipeDescription}>{recipe.description}</p>
 
                           <div className={styles.recipeMeta}>
-                            {getRecipeTimeText(recipe) !== '—' && <span><Icon name="clock" /> {getRecipeTimeText(recipe)}</span>}
-                            {getServingsText(recipe) !== '—' && <span><Icon name="users" /> {getServingsText(recipe)}</span>}
+                            {getRecipeTimeText(recipe) !== '—' && <span><Icon name="clock" className="tint-accent" /> {getRecipeTimeText(recipe)}</span>}
+                            {getServingsText(recipe) !== '—' && <span><Icon name="users" className="tint-pink" /> {getServingsText(recipe)}</span>}
                           </div>
 
                           {recipe.profiles?.display_name && (<div className={styles.author}>נוסף ע״י {recipe.profiles.display_name}</div>)}
@@ -425,8 +439,8 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                   <p className={styles.recipeDescription}>{recipe.description}</p>
 
                   <div className={styles.recipeMeta}>
-                    {getRecipeTimeText(recipe) !== '—' && <span><Icon name="clock" /> {getRecipeTimeText(recipe)}</span>}
-                    {getServingsText(recipe) !== '—' && <span><Icon name="users" /> {getServingsText(recipe)}</span>}
+                    {getRecipeTimeText(recipe) !== '—' && <span><Icon name="clock" className="tint-accent" /> {getRecipeTimeText(recipe)}</span>}
+                    {getServingsText(recipe) !== '—' && <span><Icon name="users" className="tint-pink" /> {getServingsText(recipe)}</span>}
                   </div>
 
                   {recipe.profiles?.display_name && (

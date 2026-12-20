@@ -78,8 +78,8 @@
 }
 
 .today {
-  border-color: var(--accent);
-  background: #fff;
+  border-color: var(--pink);
+  background: var(--pink-soft);
 }
 
 .dayName {
@@ -170,7 +170,7 @@
 }
 
 .day .slot + .slot {
-  border-top: 1px dashed rgba(0, 0, 0, 0.12);
+  border-top: 1px dashed rgba(var(--pink-rgb), 0.4);
   padding-top: 14px;
 }
 

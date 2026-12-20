@@ -19,8 +19,26 @@
   text-align: center;
   color: var(--muted);
   font-size: 1.05rem;
-  margin-bottom: 24px;
+  margin-bottom: 10px;
 }
+
+/* Under the subtitle: turquoise-to-pink ribbons around a small leaf */
+.flourish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 26px;
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+.flourish span {
+  width: 56px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ribbon);
+}
+.flourish span:first-child { background: linear-gradient(90deg, var(--pink), var(--accent)); }
 
 .categoryTitle {
   font-family: var(--font-heading);
@@ -29,7 +47,11 @@
   margin: 8px 0 14px;
   padding-bottom: 8px;
   border-bottom: 2px solid rgba(var(--pink-rgb), 0.55);
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
+.categoryIcon { color: var(--accent); font-size: 0.95em; }
 
 .listControls {
   display: flex;
@@ -123,7 +145,6 @@
   }
 }
 .twoLines { display: flex; flex-direction: column; align-items: center; }
-.mealIcon { color: #e07b24; }
 .randomButton:hover { background: var(--pink-soft); border-color: var(--pink); }
 
 .recipesGrid {
@@ -208,7 +229,8 @@
   font-size: 0.9rem;
 }
 .reactionButton:hover { background: var(--chip-bg); }
-.reactionButton[data-liked] { color: var(--like); border-color: rgba(181,82,74,0.35); }
+.reactionButton svg { color: var(--pink); }
+.reactionButton[data-liked] { color: var(--like); border-color: rgba(var(--pink-rgb),0.45); background: var(--pink-soft); }
 .reactionButton[data-liked] svg { fill: currentColor; }
 
 @media (max-width: 768px) {

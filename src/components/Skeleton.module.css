@@ -5,7 +5,7 @@
 }
 
 .skeletonCard {
-  background: linear-gradient(90deg, #f6f6f7 0%, #ededee 50%, #f6f6f7 100%);
+  background: linear-gradient(90deg, #f5efe6 0%, #ece4d8 50%, #f5efe6 100%);
   border-radius: 12px;
   min-height: 180px;
   padding: 16px;

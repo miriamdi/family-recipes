@@ -28,6 +28,7 @@ function getDeviceId() {
 }
 const KIND_LABEL = { lunch: 'צהריים', dinner: 'ערב', dessert: 'קינוח השבוע', bread: 'לחם השבוע' };
 const KIND_ICON = { lunch: 'sun', dinner: 'moon', dessert: 'cake', bread: 'bread' };
+const KIND_TINT = { lunch: 'tint-sun', dinner: 'tint-sun', dessert: 'tint-pink', bread: 'tint-brown' };
 
 const shortDate = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
 
@@ -138,7 +139,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
     return (
       <div className={styles.slot} key={key}>
         <div className={styles.slotHead}>
-          <span className={styles.slotLabel}><Icon name={KIND_ICON[kind]} /> {KIND_LABEL[kind]}</span>
+          <span className={styles.slotLabel}><Icon name={KIND_ICON[kind]} className={KIND_TINT[kind]} /> {KIND_LABEL[kind]}</span>
           <span className={styles.slotActions}>
             {(pool.length > 0 || isMeal) && (
               <button type="button" title="לבחור מתכון אחר" aria-label="לבחור מתכון אחר" onClick={() => setEditing(editing === key ? '' : key)}><Icon name="pencil" /></button>
@@ -162,7 +163,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
             {pool.map(r => <option key={r.id} value={r.id}>{displayTitle(r.title, r.image)}</option>)}
           </select>
         ) : value === LEFTOVERS ? (
-          <span className={styles.leftovers}><Icon name="pot" /> שאריות</span>
+          <span className={styles.leftovers}><Icon name="pot" className="tint-brown" /> שאריות</span>
         ) : recipe ? (
           recipeLink(recipe)
         ) : (

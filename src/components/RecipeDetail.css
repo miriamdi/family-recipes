@@ -8,13 +8,13 @@
 }
 
 .back-button {
-  background-color: #ecf0f1;
+  background-color: var(--chip-bg);
   border: none;
   padding: 10px 20px;
   border-radius: 5px;
   cursor: pointer;
   font-size: 1rem;
-  color: #2c3e50;
+  color: var(--heading-color);
   font-weight: bold;
   margin-bottom: 20px;
   transition: background-color 0.3s;
@@ -22,7 +22,7 @@
 }
 
 .back-button:hover {
-  background-color: #bdc3c7;
+  background-color: var(--light-border);
 }
 
 .recipe-header {
@@ -36,6 +36,8 @@
   box-shadow: var(--card-shadow);
   padding: 30px 20px;
   border-radius: var(--radius);
+  position: relative;
+  overflow: hidden;
 }
 
 .large-image {
@@ -62,8 +64,17 @@
   cursor: pointer;
 }
 .reaction-button:hover { background: var(--chip-bg); }
-.reaction-button[data-liked] { color: var(--like); border-color: rgba(181,82,74,0.35); }
+.reaction-button svg { color: var(--pink); }
+.reaction-button[data-liked] { color: var(--like); border-color: rgba(var(--pink-rgb),0.45); background: var(--pink-soft); }
 .reaction-button[data-liked] svg { fill: currentColor; }
+
+.recipe-title-section::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--ribbon);
+}
 
 .recipe-title-section h1 {
   color: var(--heading-color);
@@ -119,10 +130,11 @@
 
 .ingredients-section,
 .instructions-section {
-  background: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: var(--surface);
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--muted-border);
+  box-shadow: var(--card-shadow);
   direction: rtl;
   text-align: right;
 }
@@ -133,6 +145,9 @@
   border-bottom: 3px solid var(--pink);
   padding-bottom: 10px;
   margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .ingredients-list,
@@ -155,7 +170,27 @@
 
 .ingredients-list li:hover,
 .instructions-list li:hover {
-  background-color: #f9f9f9;
+  background-color: var(--highlight);
+}
+
+/* Numbered steps: the number in a small turquoise circle at the start of the line */
+.instructions-list { counter-reset: step; }
+.instructions-list li { counter-increment: step; }
+.instructions-list li::before {
+  content: counter(step);
+  order: 2;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
 }
 
 .ingredients-list input[type="checkbox"],
@@ -165,13 +200,14 @@
   height: 18px;
   margin-top: 3px;
   flex-shrink: 0;
+  accent-color: var(--accent);
 }
 
 .ingredients-list label,
 .instructions-list label {
   cursor: pointer;
   flex: 1;
-  color: #2c3e50;
+  color: var(--text);
   line-height: 1.5;
   text-align: right;
 }
@@ -179,28 +215,29 @@
 /* Ensure numeric amount parts render left-to-right and keep integer on left, fraction on right */
 .amount-ltr { direction: ltr; display: inline-flex; gap: 6px; align-items: baseline; }
 .amount-ltr .amount-int { font-weight: normal; }
-.amount-ltr .amount-frac { font-size: 0.95em; color: #333; }
+.amount-ltr .amount-frac { font-size: 0.95em; color: var(--text); }
 
 /* Recipe scaling controls */
 .scale-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -8px 0 14px; font-size: 14px; }
-.scale-label { font-weight: bold; color: #2c3e50; }
-.scale-btn { padding: 4px 10px; border: 1px solid var(--muted-border, #ccc); border-radius: 999px; background: #fff; cursor: pointer; font-size: 14px; }
-.scale-btn:hover { background: #f3f3f3; }
-.scale-btn.active { background: var(--subheading-color, #e67e22); border-color: var(--subheading-color, #e67e22); color: #fff; }
+.scale-label { font-weight: bold; color: var(--heading-color); }
+.scale-btn { padding: 4px 10px; border: 1px solid var(--light-border); border-radius: 999px; background: #fff; cursor: pointer; font-size: 14px; }
+.scale-btn:hover { background: var(--pink-soft); border-color: rgba(var(--pink-rgb),0.5); }
+.scale-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 .scale-custom { display: inline-flex; align-items: center; gap: 4px; }
-.scale-custom input { width: 56px; padding: 4px 6px; border: 1px solid var(--muted-border, #ccc); border-radius: 6px; font-size: 14px; text-align: center; direction: ltr; }
-.scale-hint { width: 100%; color: #888; font-size: 12px; }
-.amount-editable { cursor: text; border-bottom: 1px dashed #999; }
-.amount-editable:hover { background: #fff3e0; }
-.amount-edit { width: 60px; padding: 2px 4px; border: 1px solid var(--subheading-color, #e67e22); border-radius: 4px; font-size: inherit; text-align: center; direction: ltr; }
-.scale-note { width: 100%; color: #666; font-size: 13px; }
+.scale-custom input { width: 56px; padding: 4px 6px; border: 1px solid var(--light-border); border-radius: 6px; font-size: 14px; text-align: center; direction: ltr; }
+.scale-hint { width: 100%; color: var(--muted); font-size: 12px; }
+.amount-editable { cursor: text; border-bottom: 1px dashed rgba(var(--pink-rgb),0.7); }
+.amount-editable:hover { background: var(--pink-soft); }
+.amount-edit { width: 60px; padding: 2px 4px; border: 1px solid var(--accent); border-radius: 4px; font-size: inherit; text-align: center; direction: ltr; }
+.scale-note { width: 100%; color: var(--muted); font-size: 13px; }
 /* A number with a fraction inside Hebrew text: keep it left-to-right so "1½" is not shown as "½1" */
 .num-ltr { direction: ltr; unicode-bidi: isolate; }
-.amount-scaled { color: #c0392b; font-weight: bold; }
+.amount-scaled { color: var(--pink); font-weight: bold; }
 
 .ingredients-list input[type="checkbox"]:checked + label,
 .instructions-list input[type="checkbox"]:checked + label {
-  color: #95a5a6;
+  color: var(--muted);
+  opacity: 0.7;
   text-decoration: line-through;
 }
 

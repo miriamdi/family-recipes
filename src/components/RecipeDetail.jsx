@@ -676,19 +676,19 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
           <div className="recipe-info">
             {prepText && (
               <div className="info-item">
-                <strong><Icon name="clock" /> {hebrew.prepTimeLabel}</strong>
+                <strong><Icon name="clock" className="tint-accent" /> {hebrew.prepTimeLabel}</strong>
                 <p>{prepText}</p>
               </div>
             )}
             {cookText && (
               <div className="info-item">
-                <strong><Icon name="clock" /> {hebrew.cookTime}</strong>
+                <strong><Icon name="flame" className="tint-sun" /> {hebrew.cookTime}</strong>
                 <p>{cookText}</p>
               </div>
             )}
             {servingsRaw != null && String(servingsRaw).trim() !== '' && (
               <div className="info-item">
-                <strong><Icon name="users" /> {hebrew.servings}</strong>
+                <strong><Icon name="users" className="tint-pink" /> {hebrew.servings}</strong>
                 <p>{(() => {
                   if (!isScaled) return servingsRaw;
                   // Scale when servings starts with a number ("4", "4-6", "12 עוגיות"), but not pan sizes ("26 ס״מ")
@@ -700,7 +700,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
             )}
             {difficultyText && (
               <div className="info-item">
-                <strong><Icon name="chart" /> {hebrew.difficulty}</strong>
+                <strong><Icon name="chart" className="tint-brown" /> {hebrew.difficulty}</strong>
                 <p>{difficultyText}</p>
               </div>
             )}
@@ -757,7 +757,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
 
       <div className="recipe-content">
         <div className="ingredients-section">
-          <h2>{hebrew.ingredients}</h2>
+          <h2><Icon name="basket" className="tint-accent" /> {hebrew.ingredients}</h2>
           <div className="scale-controls">
             <span className="scale-label">כמות:</span>
             <button type="button" className={`scale-btn${Math.abs(scale - 0.5) < 1e-9 ? ' active' : ''}`} onClick={() => setPresetScale(0.5)}>חצי</button>
@@ -790,7 +790,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         </div>
 
         <div className="instructions-section">
-          <h2>{hebrew.instructions}</h2>
+          <h2><Icon name="chefHat" className="tint-accent" /> {hebrew.instructions}</h2>
           <ol className="instructions-list">
             {renderInstructions()}
           </ol>
