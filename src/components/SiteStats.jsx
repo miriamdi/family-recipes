@@ -184,8 +184,12 @@ function BarChart({ items, unit = 'כניסות', dir = 'ltr', showLabel = () =>
   );
 }
 
+// Every list on the page shows at most this many rows.
+const MAX_ROWS = 5;
+
 // Ranked list with a thin horizontal bar per row. rows: [{ key, name, value, valueText?, badge? }]
-function RankList({ rows, empty }) {
+function RankList({ rows: allRows, empty }) {
+  const rows = allRows.slice(0, MAX_ROWS);
   if (!rows.length) return <p className={styles.muted}>{empty}</p>;
   const max = Math.max(1, ...rows.map(r => r.value));
   return (
@@ -212,7 +216,7 @@ function RankList({ rows, empty }) {
 function PlainList({ rows }) {
   return (
     <ul className={styles.plain}>
-      {rows.map(r => (
+      {rows.slice(0, MAX_ROWS).map(r => (
         <li key={r.key}><span className={styles.rankName}>{r.name}</span><span className={styles.rankValue}>{r.value}</span></li>
       ))}
     </ul>
@@ -351,7 +355,7 @@ export default function SiteStats() {
                   ? <p className={styles.muted}>כל המתכונים נפתחו לפחות פעם אחת. כל הכבוד!</p>
                   : (
                     <div className={styles.chips}>
-                      {data.forgotten.map(r => <Link key={r.id} to={`/recipe/${r.id}`} className={styles.chip}>{displayTitle(r.title)}</Link>)}
+                      {data.forgotten.slice(0, MAX_ROWS).map(r => <Link key={r.id} to={`/recipe/${r.id}`} className={styles.chip}>{displayTitle(r.title)}</Link>)}
                     </div>
                   )}
               </Card>
