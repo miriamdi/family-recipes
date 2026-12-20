@@ -2,7 +2,7 @@
   --chart-bar: var(--accent);   /* the site's teal: one series per chart */
   --chart-bar-active: #22545c;
   --chart-track: var(--chip-bg);
-  --number: #9a5b3f;            /* warm terracotta brown for the numbers */
+  --number: #b0507e;            /* dusty pink for the numbers (4.9:1 on white) */
   max-width: var(--max-width);
   margin: 0 auto;
   padding: 20px;
