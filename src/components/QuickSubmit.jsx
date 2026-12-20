@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient';
 import { getFamilyKey, forgetFamilyKey, getSavedSenderName, sendSubmission } from '../lib/familySubmit';
 import './QuickSubmit.css';
 import BackLink from './BackLink';
+import Icon from './Icon';
 
 const MAX_PHOTOS = 10;
 
@@ -77,7 +78,7 @@ export default function QuickSubmit({ displayName }) {
     return (
       <div className="qs">
         <div className="qs-card qs-done">
-          <div className="qs-done-icon">🔒</div>
+          <span className="qs-badge qs-badge--big"><Icon name="lock" /></span>
           <h1>הקישור לא שלם</h1>
           <p>כדי לשלוח מתכון צריך את הקישור המשפחתי המלא. בקשו אותו שוב מהמשפחה.</p>
           <div className="qs-back"><BackLink /></div>
@@ -90,10 +91,10 @@ export default function QuickSubmit({ displayName }) {
     return (
       <div className="qs">
         <div className="qs-card qs-done">
-          <div className="qs-done-icon">✅</div>
+          <span className="qs-badge qs-badge--big"><Icon name="check" /></span>
           <h1>תודה, {name}!</h1>
           <p>המתכון נשלח ויופיע באתר אחרי שנסדר אותו.</p>
-          <button className="qs-send" onClick={() => setSent(false)}>שליחת מתכון נוסף</button>
+          <button className="pill-button pill-button--solid qs-send" onClick={() => setSent(false)}><Icon name="send" /> שליחת מתכון נוסף</button>
           <div className="qs-back"><BackLink /></div>
         </div>
       </div>
@@ -104,7 +105,10 @@ export default function QuickSubmit({ displayName }) {
     <div className="qs">
       <form className="qs-card" onSubmit={send}>
         <BackLink />
-        <h1>שליחת מתכון</h1>
+        <div className="qs-head">
+          <span className="qs-badge"><Icon name="send" /></span>
+          <h1>שליחת מתכון</h1>
+        </div>
         <p className="qs-hint">אפשר לכתוב, להדביק, או פשוט לצלם את המתכון. אנחנו כבר נסדר אותו.</p>
 
         <label className="qs-label" htmlFor="qs-name">השם שלך</label>
@@ -123,21 +127,21 @@ export default function QuickSubmit({ displayName }) {
             {photos.map((p, i) => (
               <div key={p.url} className="qs-photo">
                 <img src={p.url} alt={`תמונה ${i + 1}`} />
-                <button type="button" onClick={() => removePhoto(i)} aria-label="הסרת תמונה">✕</button>
+                <button type="button" onClick={() => removePhoto(i)} aria-label="הסרת תמונה"><Icon name="close" /></button>
               </div>
             ))}
           </div>
         )}
         {photos.length < MAX_PHOTOS && (
-          <button type="button" className="qs-photo-btn" onClick={() => fileRef.current?.click()}>
-            📷 {photos.length ? 'הוספת עוד תמונה' : 'צילום או בחירת תמונה'}
+          <button type="button" className="pill-button qs-photo-btn" onClick={() => fileRef.current?.click()}>
+            <Icon name="camera" /> {photos.length ? 'הוספת עוד תמונה' : 'צילום או בחירת תמונה'}
           </button>
         )}
 
         {error && <div className="qs-error" role="alert">{error}</div>}
 
-        <button type="submit" className="qs-send" disabled={sending}>
-          {sending ? 'שולח...' : 'שליחה'}
+        <button type="submit" className="pill-button pill-button--solid qs-send" disabled={sending}>
+          <Icon name="send" /> {sending ? 'שולח...' : 'שליחה'}
         </button>
       </form>
     </div>
