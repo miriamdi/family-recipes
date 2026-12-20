@@ -40,48 +40,70 @@ On your computer: [Node.js](https://nodejs.org) (LTS), [Git](https://git-scm.com
 
 ## 2. Copy the code
 
-**Fork** this repository on GitHub, or create your own repository and push this code to it. The site will be at
-`https://<your-github-username>.github.io/<repo-name>/`. The address is worked out automatically from the repository name, so there's nothing to edit.
+1. On this repository's GitHub page, click **Fork** (top right). This makes your own copy. Your site will be at
+   `https://<your-github-username>.github.io/<repo-name>/`. The address comes from the repository name, so there's nothing to edit.
+2. Download your copy to your computer (needed once, for step 4). Open a terminal (in VS Code: **Terminal → New Terminal**) and run:
+
+   ```bash
+   git clone https://github.com/<your-github-username>/<repo-name>.git
+   cd <repo-name>
+   ```
 
 ## 3. Database (Supabase)
 
-1. In Supabase, click **New project**. Save the database password somewhere safe.
-2. **Project Settings → API**: copy the **Project URL** and the **anon** key. (Leave the **service_role** key there: it is secret and must never go in the website or GitHub.)
-3. **SQL Editor**: run the files in [`supabase/setup/`](supabase/setup) in order, `01` to `06`, then `08`. Before running each one, replace `admin@example.com` with your own email (lowercase).
+Supabase holds the recipes, the logins and the photos.
+
+1. In Supabase, click **New project**. Pick any name and a region near you. Save the database password somewhere safe.
+2. Open **Project Settings → API** and keep this page open. You'll need the **Project URL** and the **anon** (public) key in step 7.
+   Leave the **service_role** key where it is: it is secret and must never go in the website or GitHub.
+3. Create the database. In the left menu open **SQL Editor**. For each file in [`supabase/setup/`](supabase/setup), in order (`01` to `06`, then `08`):
+   1. Open the file on GitHub and copy all its text.
+   2. Paste it into a new query in the SQL Editor.
+   3. Replace every `admin@example.com` with your own email, in lowercase.
+   4. Click **Run**. It should say "Success". If one fails, fix it before moving to the next.
+
    `07_email_notifications.sql` is optional (see step 8).
-4. **Storage**: create a **public** bucket named `recipes-images`. The private `recipe-submissions` bucket is created by `04`.
+
+These files create all the tables, permissions, the photo storage and the inbox, so nothing else needs to be set up by hand.
 
 ## 4. Server functions
 
-The add-recipe form saves through a Supabase Edge Function.
+Two small programs run on Supabase: one saves new recipes, one counts likes. Install them from the terminal, inside the project folder from step 2:
 
 ```bash
 npx supabase login
-npx supabase link --project-ref <your-project-ref>   # the part before .supabase.co
+npx supabase link --project-ref <your-project-ref>
 npx supabase functions deploy recipe-submit
 npx supabase functions deploy reaction-upsert --no-verify-jwt
 ```
 
-No extra secret is needed: Supabase gives every Edge Function its own service_role key automatically.
+- `login` opens the browser for you to approve. If it asks for a verification code, copy it from the browser.
+- `<your-project-ref>` is the code in your Project URL: in `https://abcdefgh.supabase.co` it is `abcdefgh`.
+- When asked "Deploy … ?", the answer is set to **No**: press the left arrow to choose **Yes**, then Enter.
+- "Docker is not running" is only a warning and can be ignored.
+
+No other secret is needed: Supabase gives the functions the keys they need automatically.
 
 ## 5. Who may log in
 
-Add yourself and the family to the `approved_emails` table (**Table Editor**, or SQL):
+Only emails on the family list can log in. In the **SQL Editor**, add yourself and the family (emails in lowercase):
 
 ```sql
 INSERT INTO approved_emails (email) VALUES ('you@example.com'), ('mom@example.com');
 ```
 
+You can add more people the same way at any time, or in **Table Editor → approved_emails → Insert row**.
+
 ## 6. Login emails
 
 1. **Authentication → URL Configuration**: set **Site URL** to your site address. Add it under **Redirect URLs** as well, together with `http://localhost:5173` for local testing.
-2. **Authentication → Emails → SMTP Settings**: connect a real email service. Supabase's built-in email only sends a few emails an hour, and only to your own Supabase team, so family members wouldn't get their links. Two options:
-   - **Gmail**: host `smtp.gmail.com`, port `465`, your address, and an [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification)
+2. **Authentication → Emails → SMTP Settings**: connect a real email service (SMTP is the standard way websites send email). Supabase's built-in email only sends a few emails an hour, and only to your own Supabase team, so family members wouldn't get their links. Two options:
+   - **Gmail**: host `smtp.gmail.com`, port `465`, username and sender email = your Gmail address, password = a Gmail [app password](https://myaccount.google.com/apppasswords) (not your normal password; Google only offers it once 2-step verification is on)
    - **Resend** with your own domain: [guide](https://resend.com/docs/send-with-supabase-smtp)
 
 ## 7. Publish
 
-1. In your GitHub repository go to **Settings → Secrets and variables → Actions** and add:
+1. In your GitHub repository go to **Settings → Secrets and variables → Actions → New repository secret** and add these three (the website reads them when it is built):
 
    | Secret | Value |
    |---|---|
@@ -90,7 +112,7 @@ INSERT INTO approved_emails (email) VALUES ('you@example.com'), ('mom@example.co
    | `VITE_ADMIN_EMAIL` | The admin's email |
 
 2. **Settings → Pages → Source**: choose **GitHub Actions**.
-3. Push to `main`. Every push rebuilds and publishes the site (follow it in the **Actions** tab).
+3. Start the first publish: open the **Actions** tab (on a fork, first click the green button that enables workflows), choose **Deploy to GitHub Pages** and click **Run workflow** (or push any change to `main`). After a few minutes the site is live at your address. From then on, every push to `main` republishes it automatically.
 
 ## 8. Optional extras
 
@@ -122,7 +144,7 @@ Set the meal on each recipe in the add/edit form (**ארוחה בתפריט הש
 
 ## 10. Share the send link
 
-Log in as the admin and open the inbox. Copy the send link and share it with the family. If it leaks, make a new one (the old link stops working right away):
+Open your site, click **התחברות באמצעות אימייל**, and log in with the admin email (the link arrives by email). Open the inbox. Copy the send link and share it with the family. If it leaks, make a new one (the old link stops working right away):
 
 ```sql
 UPDATE private.settings SET value = replace(gen_random_uuid()::text, '-', '') WHERE key = 'family_key';

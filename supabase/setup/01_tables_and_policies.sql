@@ -177,3 +177,22 @@ create policy "recipe_images_delete_own_or_admin" on public.recipe_images
     auth.uid() = uploaded_by_user_id
     or auth.email() = 'admin@example.com'
   );
+
+-- ============ PHOTO STORAGE ============
+-- Public bucket for recipe photos: anyone can view, approved family members upload and manage
+insert into storage.buckets (id, name, public)
+values ('recipes-images', 'recipes-images', true)
+on conflict (id) do nothing;
+
+drop policy if exists "recipe photos: approved upload" on storage.objects;
+create policy "recipe photos: approved upload" on storage.objects for insert to authenticated
+  with check (bucket_id = 'recipes-images' and auth.email() in (select email from public.approved_emails));
+drop policy if exists "recipe photos: approved select" on storage.objects;
+create policy "recipe photos: approved select" on storage.objects for select to authenticated
+  using (bucket_id = 'recipes-images' and auth.email() in (select email from public.approved_emails));
+drop policy if exists "recipe photos: approved update" on storage.objects;
+create policy "recipe photos: approved update" on storage.objects for update to authenticated
+  using (bucket_id = 'recipes-images' and auth.email() in (select email from public.approved_emails));
+drop policy if exists "recipe photos: approved delete" on storage.objects;
+create policy "recipe photos: approved delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'recipes-images' and auth.email() in (select email from public.approved_emails));

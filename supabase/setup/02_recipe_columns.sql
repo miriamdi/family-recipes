@@ -103,10 +103,6 @@ ALTER TABLE IF EXISTS recipes ADD COLUMN IF NOT EXISTS servings_text text;
 
 COMMIT;
 
--- Usage:
--- Run this SQL against your Supabase/Postgres database (via psql, Supabase SQL editor, or supabase CLI).
--- Example (psql):
--- psql "postgresql://<user>:<pass>@<host>:5432/<db>" -f supabase/migrations/alter_recipes_add_text_columns.sql
 
 -- Uploader name shown on the recipe; recipes may have no owner account
 BEGIN;
@@ -126,3 +122,18 @@ CREATE POLICY "admin can delete unowned recipes" ON recipes FOR DELETE
   USING (user_id IS NULL AND auth.jwt() ->> 'email' = 'admin@example.com');
 
 COMMIT;
+
+-- "Last edited" date on the recipe page
+ALTER TABLE recipes ADD COLUMN IF NOT EXISTS updated_at timestamptz DEFAULT now();
+
+CREATE OR REPLACE FUNCTION public.set_updated_at() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS recipes_set_updated_at ON recipes;
+CREATE TRIGGER recipes_set_updated_at BEFORE UPDATE ON recipes
+  FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
