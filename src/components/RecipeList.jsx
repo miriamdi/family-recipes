@@ -12,6 +12,7 @@ import { getFamilyKey } from '../lib/familySubmit';
 import { isAdminUser } from '../lib/config';
 import WeeklyMenu from './WeeklyMenu';
 import { poolFor } from '../lib/meals';
+import { logSearch } from '../lib/analytics';
 
 export default function RecipeList({ onSelectRecipe, user, displayName, userLoading }) {
   // start empty — when Supabase is configured we'll load DB results; otherwise load local fallback
@@ -23,6 +24,13 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [activeTag, setActiveTag] = useState('');
+
+  // Count a search once the typing has paused (for the stats page).
+  useEffect(() => {
+    if (searchQuery.trim().length < 2) return;
+    const t = setTimeout(() => logSearch(searchQuery), 1500);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -281,6 +289,9 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
         )}
         {isAdminUser(user) && (
           <Link to="/inbox" style={{ fontSize: 14 }}>📥 מתכונים שנשלחו</Link>
+        )}
+        {isAdminUser(user) && (
+          <Link to="/stats" style={{ fontSize: 14 }}>📊 סטטיסטיקות</Link>
         )}
 
         <div className={styles.searchArea}>

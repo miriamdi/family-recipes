@@ -56,7 +56,7 @@ Supabase holds the recipes, the logins and the photos.
 1. In Supabase, click **New project**. Pick any name and a region near you. Save the database password somewhere safe.
 2. Open **Project Settings → API** and keep this page open. You'll need the **Project URL** and the **anon** (public) key in step 7.
    Leave the **service_role** key where it is: it is secret and must never go in the website or GitHub.
-3. Create the database. In the left menu open **SQL Editor**. For each file in [`supabase/setup/`](supabase/setup), in order (`01`, `02`, `04`, `05`, `06`, then `08`):
+3. Create the database. In the left menu open **SQL Editor**. For each file in [`supabase/setup/`](supabase/setup), in order (`01`, `02`, `04`, `05`, `06`, `08`, then `09`):
    1. Open the file on GitHub and copy all its text.
    2. Paste it into a new query in the SQL Editor.
    3. Replace every `admin@example.com` with your own email, in lowercase.
@@ -142,7 +142,13 @@ The menu picks from:
 
 Set the meal on each recipe in the add/edit form (**ארוחה בתפריט השבועי**). Tag your recipes before the first visit after running `08`, or press **🎲 תפריט חדש** afterwards.
 
-## 10. Share the send link
+## 10. Site statistics
+
+`09_analytics.sql` (replace `admin@example.com` first) adds a stats page for the admin at `#/stats`, linked from the home page as **📊 סטטיסטיקות**. It shows page views and visitors, the hours and weekdays people visit, visits per day, the most-opened recipes, what people search for, the most-liked recipes, phone vs computer, and the latest activity. Pick a period (today, 7, 30, 90 days or everything); the page reloads its numbers every minute while open.
+
+Each browser is counted by a random id it keeps for itself: no names, emails or IP addresses are stored, and the admin's own visits are not counted. Counting starts when the file is run.
+
+## 11. Share the send link
 
 Open your site, click **התחברות באמצעות אימייל**, and log in with the admin email (the link arrives by email). Open the inbox. Copy the send link and share it with the family. If it leaks, make a new one (the old link stops working right away):
 
@@ -162,7 +168,7 @@ npm run dev                  # http://localhost:5173
 
 | Path | What's there |
 |---|---|
-| `src/components/` | Pages and UI (recipe list, recipe page, add-recipe form, inbox, send page) |
+| `src/components/` | Pages and UI (recipe list, recipe page, add-recipe form, inbox, send page, stats) |
 | `src/lib/` | Supabase client, settings, amount formatting, the text-import reader |
 | `supabase/setup/` | Database setup, run once in order |
 | `supabase/functions/` | Edge Functions (`recipe-submit`, `reaction-upsert`) |

@@ -4,6 +4,8 @@ import RecipeDetail from './components/RecipeDetail';
 import './App.css';
 import { supabase, useSupabase } from './lib/supabaseClient';
 import { getOrCreateProfile } from './lib/profile';
+import { useLocation } from 'react-router-dom';
+import { logPageView } from './lib/analytics';
 
 const CREDIT_NAME = 'Miriam Dissen';
 const CREDIT_URL = 'https://www.linkedin.com/in/miriam-dissen/';
@@ -96,6 +98,9 @@ function App({ children }) {
   const [displayName, setDisplayName] = useState(null);
   const [showSupabaseBanner, setShowSupabaseBanner] = useState(true);
   const [userLoading, setUserLoading] = useState(true);
+
+  const { pathname } = useLocation();
+  useEffect(() => { logPageView(pathname); }, [pathname]);
 
   useEffect(() => {
     document.documentElement.dir = 'rtl';
