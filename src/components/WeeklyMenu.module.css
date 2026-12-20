@@ -43,13 +43,6 @@
   color: var(--heading-color);
 }
 
-.openHint {
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 400;
-  color: var(--muted);
-}
-
 /* A down arrow that says "this opens" */
 .openChevron {
   width: 9px;

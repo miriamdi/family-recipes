@@ -87,7 +87,6 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
         <Icon name="calendar" />
         <span className={styles.openText}>
           <span className={styles.openTitle}>התפריט השבועי שלי</span>
-          <span className={styles.openHint}>לחצו לפתיחה: צהריים וערב לכל יום</span>
         </span>
         <span className={styles.openChevron} aria-hidden="true" />
       </button>
