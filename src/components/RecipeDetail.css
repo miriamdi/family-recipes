@@ -304,3 +304,54 @@
 .delete-button:hover {
   background-color: rgba(var(--danger-rgb),0.9);
 }
+
+/* Bottom of the recipe: photo + suggest-a-fix cards */
+.recipe-extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  margin-top: 36px;
+}
+.extra-card {
+  background: var(--surface);
+  border: 1px solid var(--muted-border);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.extra-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--ribbon);
+}
+.extra-head { display: flex; align-items: center; gap: 12px; }
+.extra-head h3 { font-family: var(--font-heading); color: var(--heading-color); font-size: 1.15rem; margin: 0 0 2px; }
+.extra-head p { color: var(--muted); font-size: 0.93rem; margin: 0; }
+.extra-badge {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.extra-badge--pink { background: var(--pink-soft); color: var(--pink); }
+
+.extra-form { display: flex; flex-direction: column; gap: 10px; }
+.extra-form .qs-input { font-size: 16px; padding: 10px 12px; }
+.extra-form .qs-textarea { min-height: 120px; }
+.extra-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.extra-count { font-size: 0.85rem; color: var(--muted); }
+.extra-done { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-weight: 600; }
+.extra-error { padding: 8px 12px; border-radius: 8px; background: var(--danger-bg); color: var(--danger); font-size: 0.92rem; }

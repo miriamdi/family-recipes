@@ -805,42 +805,58 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         onImageDeleted={handleImageDeleted}
       />
 
-      {/* Image upload section */}
-      <div style={{ marginTop: 32, borderTop: '1px solid var(--light-border)', paddingTop: 24 }}>
-        {!user && familyKey ? (
-          <FamilyPhotoUpload
-            recipeId={recipeId}
-            recipeTitle={recipe.title}
-            familyKey={familyKey}
-            onKeyRejected={() => setFamilyKey(null)}
-            label="הכנת את המתכון? כאן אפשר להשוויץ עם תמונה 📸"
-          />
-        ) : (
-          <ImageUploader
-            label="הכנת את המתכון? כאן אפשר להשוויץ עם תמונה 📸"
-            recipeId={recipeId}
-            currentImageCount={recipeImages.length}
-            maxImages={MAX_IMAGES}
-            onImageAdded={handleAddImageSuccess}
-            user={user}
-            displayName={displayName}
-            disabled={recipeImages.length >= MAX_IMAGES}
-          />
+      {/* Bottom of the recipe: share a photo, suggest a fix */}
+      <div className="recipe-extras">
+        <div className="extra-card">
+          <div className="extra-head">
+            <span className="extra-badge extra-badge--pink"><Icon name="camera" /></span>
+            <div>
+              <h3>הכנת את המתכון?</h3>
+              <p>כאן אפשר להשוויץ עם תמונה</p>
+            </div>
+          </div>
+          {!user && familyKey ? (
+            <FamilyPhotoUpload
+              recipeId={recipeId}
+              recipeTitle={recipe.title}
+              familyKey={familyKey}
+              onKeyRejected={() => setFamilyKey(null)}
+              label="העלאת תמונה"
+            />
+          ) : (
+            <ImageUploader
+              label="העלאת תמונה"
+              recipeId={recipeId}
+              currentImageCount={recipeImages.length}
+              maxImages={MAX_IMAGES}
+              onImageAdded={handleAddImageSuccess}
+              user={user}
+              displayName={displayName}
+              disabled={recipeImages.length >= MAX_IMAGES}
+            />
+          )}
+        </div>
+
+        {/* Free-text correction, sent to the admin inbox (for family members who can't edit directly) */}
+        {familyKey && !isOwner && !isAdmin && (
+          <div className="extra-card">
+            <div className="extra-head">
+              <span className="extra-badge"><Icon name="pencil" /></span>
+              <div>
+                <h3>משהו לא מדויק או חסר?</h3>
+                <p>אפשר להציע תיקון או תוספת</p>
+              </div>
+            </div>
+            <FamilyEditSuggestion
+              recipeId={recipeId}
+              recipeTitle={recipe.title}
+              familyKey={familyKey}
+              onKeyRejected={() => setFamilyKey(null)}
+              label="הצעת תיקון"
+            />
+          </div>
         )}
       </div>
-
-      {/* Free-text correction, sent to the admin inbox (for family members who can't edit directly) */}
-      {familyKey && !isOwner && !isAdmin && (
-        <div style={{ marginTop: 32, borderTop: '1px solid var(--light-border)', paddingTop: 24 }}>
-          <FamilyEditSuggestion
-            recipeId={recipeId}
-            recipeTitle={recipe.title}
-            familyKey={familyKey}
-            onKeyRejected={() => setFamilyKey(null)}
-            label="משהו לא מדויק או חסר? אפשר להציע תיקון ✏️"
-          />
-        </div>
-      )}
     </div>
   );
 }

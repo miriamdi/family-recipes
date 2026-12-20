@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { getSavedSenderName, sendSubmission, forgetFamilyKey } from '../lib/familySubmit';
 import './QuickSubmit.css';
+import Icon from './Icon';
 
 // Free-text correction/addition for an existing recipe, sent to the admin inbox linked to the recipe.
 // Needs the family key on this device; nothing changes on the recipe until the admin edits it.
-export default function FamilyEditSuggestion({ recipeId, recipeTitle, familyKey, onKeyRejected, label = '✏️ הצעת תיקון או תוספת למתכון' }) {
+export default function FamilyEditSuggestion({ recipeId, recipeTitle, familyKey, onKeyRejected, label = 'הצעת תיקון או תוספת למתכון' }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(() => getSavedSenderName());
   const [text, setText] = useState('');
@@ -37,17 +38,19 @@ export default function FamilyEditSuggestion({ recipeId, recipeTitle, familyKey,
 
   if (!open) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, maxWidth: 420 }}>
-        {sent && <div style={{ color: 'var(--add-color)', fontWeight: 700 }}>✅ תודה! ההצעה נשלחה ותיבדק.</div>}
-        <button type="button" className="qs-photo-btn" onClick={() => { setOpen(true); setSent(false); }}>
-          {label}
-        </button>
+      <div className="extra-form">
+        {sent && <div className="extra-done"><Icon name="check" /> תודה! ההצעה נשלחה ותיבדק.</div>}
+        <div className="extra-actions">
+          <button type="button" className="pill-button" onClick={() => { setOpen(true); setSent(false); }}>
+            <Icon name="pencil" /> {label}
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 520 }}>
+    <div className="extra-form">
       <textarea
         className="qs-input qs-textarea"
         value={text}
@@ -57,13 +60,13 @@ export default function FamilyEditSuggestion({ recipeId, recipeTitle, familyKey,
         autoFocus
       />
       <input className="qs-input" value={name} onChange={e => setName(e.target.value)} placeholder="השם שלך" aria-label="השם שלך" />
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" className="qs-send" style={{ marginTop: 0, flex: 1 }} onClick={send} disabled={sending}>
+      <div className="extra-actions">
+        <button type="button" className="pill-button pill-button--solid" onClick={send} disabled={sending}>
           {sending ? 'שולח...' : 'שליחת ההצעה'}
         </button>
-        <button type="button" onClick={() => { setOpen(false); setError(''); }} disabled={sending}>ביטול</button>
+        <button type="button" className="pill-button pill-button--plain" onClick={() => { setOpen(false); setError(''); }} disabled={sending}>ביטול</button>
       </div>
-      {error && <div className="qs-error" style={{ marginTop: 0 }}>{error}</div>}
+      {error && <div className="extra-error">{error}</div>}
     </div>
   );
 }

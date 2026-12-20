@@ -94,6 +94,30 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .tint-brown { color: var(--heading-color); }
 .tint-sun { color: var(--sun); }
 
+/* Pill buttons: outlined pink (like the random buttons), or solid turquoise for "send" */
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--pink);
+  background: #fff;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.pill-button:hover:not(:disabled) { background: var(--pink-soft); }
+.pill-button:disabled { opacity: 0.55; cursor: default; }
+.pill-button--solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pill-button--solid:hover:not(:disabled) { background: #275f69; }
+.pill-button--plain { border-color: var(--light-border); color: var(--muted); }
+.pill-button--plain:hover:not(:disabled) { background: var(--chip-bg); }
+
 /* Accessible focus styles */
 :focus {
   outline: none;

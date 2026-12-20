@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { supabase, useSupabase } from '../lib/supabaseClient';
 import { processImageForUpload } from '../lib/imageUtils';
+import Icon from './Icon';
 
 export default function ImageUploader({ recipeId, currentImageCount, maxImages, onImageAdded, user, displayName, disabled, label = 'הוספת  תמונה' }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  const fileRef = useRef(null);
 
   const handleImageSelect = async (e) => {
     const file = e.target.files?.[0];
@@ -135,55 +137,36 @@ export default function ImageUploader({ recipeId, currentImageCount, maxImages, 
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: disabled || uploading ? 'not-allowed' : 'pointer', opacity: disabled || uploading ? 0.5 : 1 }}>
-        <input
-          type="file"
-          accept="image/*"
-          onChange={handleImageSelect}
-          disabled={disabled || uploading}
-          style={{ display: 'none' }}
-        />
+    <div className="extra-form">
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        onChange={handleImageSelect}
+        disabled={disabled || uploading}
+        hidden
+      />
+      <div className="extra-actions">
         <button
           type="button"
-          onClick={(e) => {
+          className="pill-button"
+          onClick={() => {
             if (disabled || uploading) return;
             if (!user) {
               window.alert('נא להתחבר כדי להוסיף תמונה');
               return;
             }
-            e.currentTarget.previousElementSibling?.click();
+            fileRef.current?.click();
           }}
           disabled={disabled || uploading}
-          style={{
-              padding: '8px 12px',
-              background: disabled || uploading ? '#ccc' : 'var(--add-color)',
-            color: 'white',
-            border: 'none',
-            borderRadius: 4,
-            cursor: disabled || uploading ? 'not-allowed' : 'pointer',
-            fontSize: 14
-          }}
         >
-          {uploading ? 'מעלה...' : label}
+          <Icon name="camera" /> {uploading ? 'מעלה...' : label}
         </button>
         {currentImageCount > 0 && (
-          <span style={{ fontSize: 13, opacity: 0.7 }}>
-            ({currentImageCount}/{maxImages})
-          </span>
+          <span className="extra-count">{currentImageCount}/{maxImages} תמונות</span>
         )}
-      </label>
-      {error && (
-        <div style={{
-          padding: 8,
-          background: 'var(--danger-bg, #fff5f5)',
-          color: 'var(--danger, #D32F2F)',
-          borderRadius: 4,
-          fontSize: 13
-        }}>
-          {error}
-        </div>
-      )}
+      </div>
+      {error && <div className="extra-error">{error}</div>}
     </div>
   );
 }

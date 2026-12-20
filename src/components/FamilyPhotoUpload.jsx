@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { getSavedSenderName, sendSubmission, forgetFamilyKey } from '../lib/familySubmit';
 import './QuickSubmit.css';
+import Icon from './Icon';
 
 // Photo upload for a recipe page without logging in (needs the family key on this device).
 // Photos wait in the admin inbox and appear on the recipe after approval.
-export default function FamilyPhotoUpload({ recipeId, recipeTitle, familyKey, onKeyRejected, label = '📷 צילום או בחירת תמונה' }) {
+export default function FamilyPhotoUpload({ recipeId, recipeTitle, familyKey, onKeyRejected, label = 'צילום או בחירת תמונה' }) {
   const [name, setName] = useState(() => getSavedSenderName());
   const [files, setFiles] = useState([]);
   const [sending, setSending] = useState(false);
@@ -42,26 +43,28 @@ export default function FamilyPhotoUpload({ recipeId, recipeTitle, familyKey, on
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 420 }}>
+    <div className="extra-form">
       <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e => pick(e.target.files)} />
-      {sent && <div style={{ color: 'var(--add-color)', fontWeight: 700 }}>✅ תודה! התמונה תופיע במתכון אחרי אישור.</div>}
+      {sent && <div className="extra-done"><Icon name="check" /> תודה! התמונה תופיע במתכון אחרי אישור.</div>}
       {files.length > 0 ? (
         <>
           <div className="qs-photos">
             {files.map((f, i) => <div key={i} className="qs-photo"><img src={URL.createObjectURL(f)} alt={`תמונה ${i + 1}`} /></div>)}
           </div>
           <input className="qs-input" value={name} onChange={e => setName(e.target.value)} placeholder="השם שלך" aria-label="השם שלך" />
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="qs-send" style={{ marginTop: 0, flex: 1 }} onClick={send} disabled={sending}>
+          <div className="extra-actions">
+            <button type="button" className="pill-button pill-button--solid" onClick={send} disabled={sending}>
               {sending ? 'שולח...' : 'שליחת התמונה'}
             </button>
-            <button type="button" onClick={() => pick([])} disabled={sending}>ביטול</button>
+            <button type="button" className="pill-button pill-button--plain" onClick={() => pick([])} disabled={sending}>ביטול</button>
           </div>
         </>
       ) : (
-        <button type="button" className="qs-photo-btn" onClick={() => fileRef.current?.click()}>{label}</button>
+        <div className="extra-actions">
+          <button type="button" className="pill-button" onClick={() => fileRef.current?.click()}><Icon name="camera" /> {label}</button>
+        </div>
       )}
-      {error && <div className="qs-error" style={{ marginTop: 0 }}>{error}</div>}
+      {error && <div className="extra-error">{error}</div>}
     </div>
   );
 }
