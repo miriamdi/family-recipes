@@ -164,7 +164,7 @@ BEGIN
   RETURN result;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.get_site_analytics(integer, text) FROM public;
+REVOKE ALL ON FUNCTION public.get_site_analytics(integer, text) FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.get_site_analytics(integer, text) TO authenticated;
 
 COMMIT;
