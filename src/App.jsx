@@ -4,6 +4,7 @@ import RecipeDetail from './components/RecipeDetail';
 import './App.css';
 import { supabase, useSupabase } from './lib/supabaseClient';
 import { getOrCreateProfile } from './lib/profile';
+import { setAdminUserId } from './lib/config';
 import { Link, useLocation } from 'react-router-dom';
 import { logPageView } from './lib/analytics';
 import Icon from './components/Icon';
@@ -55,14 +56,10 @@ function AuthControls({ user, setUser, displayName, setDisplayName, userLoading 
     }
 
     try {
-      const { data, error } = await supabase
-        .from('approved_emails')
-        .select('email')
-        .ilike('email', email)
-        .maybeSingle();
+      const { data: approved, error } = await supabase.rpc('is_email_approved', { p_email: email });
 
       if (error) throw error;
-      if (!data) {
+      if (!approved) {
         await requestAccess(email);
         return;
       }
@@ -128,6 +125,8 @@ function App({ children }) {
   const [displayName, setDisplayName] = useState(null);
   const [showSupabaseBanner, setShowSupabaseBanner] = useState(true);
   const [userLoading, setUserLoading] = useState(true);
+  // The user id whose admin check has finished (see is_admin() in supabase/setup/01)
+  const [adminCheckedFor, setAdminCheckedFor] = useState(null);
 
   const { pathname, search } = useLocation();
   useEffect(() => { logPageView(pathname, search); }, [pathname, search]);
@@ -165,6 +164,27 @@ function App({ children }) {
       }
     };
   }, []);
+
+  // Ask the database whether this user is the admin; isAdminUser() reads the answer.
+  useEffect(() => {
+    if (!user?.id || !supabase) {
+      setAdminUserId(null);
+      setAdminCheckedFor(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.rpc('is_admin');
+      if (cancelled) return;
+      if (error) console.warn('Admin check failed:', error.message);
+      setAdminUserId(data === true ? user.id : null);
+      setAdminCheckedFor(user.id);
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  // Still loading until both the session and the admin check are known
+  const authLoading = userLoading || Boolean(user?.id && adminCheckedFor !== user.id);
 
   useEffect(() => {
     if (!user) {
@@ -223,7 +243,7 @@ function App({ children }) {
               routeChild.props.element &&
               React.isValidElement(routeChild.props.element)
             ) {
-              const newElement = React.cloneElement(routeChild.props.element, { user, displayName, userLoading });
+              const newElement = React.cloneElement(routeChild.props.element, { user, displayName, userLoading: authLoading });
               return React.cloneElement(routeChild, { ...routeChild.props, element: newElement });
             }
             return routeChild;
@@ -232,7 +252,7 @@ function App({ children }) {
         }
 
         return React.isValidElement(child)
-          ? React.cloneElement(child, { user, displayName, userLoading })
+          ? React.cloneElement(child, { user, displayName, userLoading: authLoading })
           : child;
       })}
 

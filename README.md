@@ -105,13 +105,12 @@ You can add more people the same way at any time, or in **Table Editor → appro
 
 ## 7. Publish
 
-1. In your GitHub repository go to **Settings → Secrets and variables → Actions → New repository secret** and add these three (the website reads them when it is built):
+1. In your GitHub repository go to **Settings → Secrets and variables → Actions → New repository secret** and add these two (the website reads them when it is built):
 
    | Secret | Value |
    |---|---|
    | `VITE_SUPABASE_URL` | Project URL |
    | `VITE_SUPABASE_ANON_KEY` | **anon** key (never the service_role key) |
-   | `VITE_ADMIN_EMAIL` | The admin's email |
 
 2. **Settings → Pages → Source**: choose **GitHub Actions**.
 3. Start the first publish: open the **Actions** tab (on a fork, first click the green button that enables workflows), choose **Deploy to GitHub Pages** and click **Run workflow** (or push any change to `main`). After a few minutes the site is live at your address. From then on, every push to `main` republishes it automatically.
@@ -190,7 +189,8 @@ npm run dev                  # http://localhost:5173
 
 | What | Where | Secret? |
 |---|---|---|
-| Project URL, anon key, admin email | `.env.local` and GitHub secrets | No (visible in the site anyway) |
+| Project URL, anon key | `.env.local` and GitHub secrets | No (visible in the site anyway) |
+| Admin email, family emails | Only in the database (the setup files). The site never shows them | Private |
 | service_role key | nowhere (Supabase provides it to the Edge Functions) | **Yes** |
 | Family key | Created by `05`, shared as the send link | Family only |
 | SMTP password, Resend key | Supabase settings / `private.settings` | **Yes** |

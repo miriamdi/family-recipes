@@ -589,14 +589,14 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
             if (supabase && supabase.functions && typeof supabase.functions.invoke === 'function') {
               console.log('Invoking Supabase function recipe-submit via client');
               res = await supabase.functions.invoke('recipe-submit', {
-                body: JSON.stringify({ ...payload, user_id: authUser.id, user_email: authUser.email })
+                body: JSON.stringify({ ...payload, user_id: authUser.id })
               });
               // `res` will be a Response-like object from supabase-js; normalize below
             } else {
               res = await fetch(RECIPE_SUBMIT_API, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...payload, user_id: authUser.id, user_email: authUser.email })
+                body: JSON.stringify({ ...payload, user_id: authUser.id })
               });
             }
             console.log('recipe-submit response status:', res?.status);
@@ -658,7 +658,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
             try {
               if (supabase) {
                 // Attach user info to payload for DB insert
-                const clientPayload = { ...payload, user_id: authUser.id, user_email: authUser.email };
+                const clientPayload = { ...payload, user_id: authUser.id };
                 // Try insert; if DB lacks optional *_text columns, retry without them
                 const tryInsert = async (p) => await supabase.from('recipes').insert(p).select().single();
                 let { data: clientInserted, error: clientErr } = await tryInsert(clientPayload);

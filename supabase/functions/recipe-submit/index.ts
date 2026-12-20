@@ -23,7 +23,7 @@ export default async function handler(req: Request) {
   if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: CORS_HEADERS });
   try {
     const body = await req.json();
-    const { title, category, prep_time, cook_time, prep_time_text, cook_time_text, servings, servings_text, difficulty, source, ingredients, steps, user_id, user_email } = body;
+    const { title, category, prep_time, cook_time, prep_time_text, cook_time_text, servings, servings_text, difficulty, source, ingredients, steps, user_id } = body;
 
     // Validation. Only title, category, ingredients and steps are required: family recipes often
     // have no times, servings or source. Empty times arrive as 0 and empty servings as servings_text ''.
@@ -67,8 +67,7 @@ export default async function handler(req: Request) {
       source: source ?? '',
       ingredients,
       steps,
-      user_id,
-      user_email
+      user_id
     };
     // Include optional textual fields when present
     if (typeof prep_time_text === 'string') insertData.prep_time_text = prep_time_text;

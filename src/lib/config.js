@@ -1,7 +1,9 @@
-// Site settings that differ between families. Set them as build-time environment variables
-// (.env.local for local development, GitHub repository secrets for the live site).
+// Who is the admin (approves inbox submissions, can edit or delete everything)?
+// The site does not carry the admin's email: after login it asks the database (is_admin(),
+// see supabase/setup/01) and remembers the answer here. The database enforces the real permissions.
 
-// The admin: approves inbox submissions and can edit or delete everything.
-export const ADMIN_EMAIL = (import.meta.env.VITE_ADMIN_EMAIL || '').trim().toLowerCase();
+let adminUserId = null;
 
-export const isAdminUser = (user) => Boolean(ADMIN_EMAIL && user?.email && user.email.toLowerCase() === ADMIN_EMAIL);
+export const setAdminUserId = (id) => { adminUserId = id || null; };
+
+export const isAdminUser = (user) => Boolean(user?.id && adminUserId && user.id === adminUserId);

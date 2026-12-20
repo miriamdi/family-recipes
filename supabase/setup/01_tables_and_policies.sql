@@ -118,13 +118,32 @@ create policy "reaction_update_approved" on public.reactions
   with check (auth.email() in (select email from public.approved_emails));
 
 -- ============ APPROVED_EMAILS POLICIES ============
--- Allow ANYONE to read approved_emails (needed for login/permission checks)
+-- The family list stays private: a logged-in person sees only their own row
+-- (enough for the permission checks below). Before login the site asks is_email_approved().
 drop policy if exists "approved_read_public" on public.approved_emails;
+drop policy if exists "approved_read_own" on public.approved_emails;
 
-create policy "approved_read_public" on public.approved_emails
+create policy "approved_read_own" on public.approved_emails
   for select
-  to public
-  using (true);
+  to authenticated
+  using (lower(email) = lower(auth.email()));
+
+-- Login: answers "is this email on the family list?" without showing the list
+create or replace function public.is_email_approved(p_email text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.approved_emails where lower(email) = lower(trim(coalesce(p_email, ''))));
+$$;
+revoke all on function public.is_email_approved(text) from public;
+grant execute on function public.is_email_approved(text) to anon, authenticated;
+
+-- Admin buttons: the site asks this instead of carrying the admin's email.
+-- Replace admin@example.com with the admin's email (lowercase).
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce(lower(auth.jwt() ->> 'email'), '') = 'admin@example.com';
+$$;
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
 
 -- ============ PROFILES POLICIES ============
 -- Allow ANYONE to read profiles (for author display names)

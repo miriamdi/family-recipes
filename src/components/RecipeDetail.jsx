@@ -264,7 +264,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
     return <div>הישארו על הקו, המתכון כבר עולה...</div>;
   }
 
-  const isOwner = user && recipe.user_email === user.email;
+  const isOwner = Boolean(user && recipe.user_id && recipe.user_id === user.id);
   const isAdmin = isAdminUser(user);
  
 
@@ -616,7 +616,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         <BackLink />
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
-        {user && (recipe.user_email === user.email || isAdminUser(user)) && (
+        {user && (isOwner || isAdminUser(user)) && (
           <>
             <button className="delete-button" onClick={handleDelete}>{hebrew.deleteRecipe}</button>
             <button style={{ marginLeft: 8 }} className="edit-button" onClick={() => setIsEditing(true)}>עריכה</button>
