@@ -106,7 +106,6 @@
 .cardNote { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
 
 /* Page sections: what's hot, the book, using the site, visits */
-.lead { color: var(--muted); font-size: 1.05rem; margin: -6px 0 16px; }
 .section { margin-top: 28px; }
 .sectionTitle {
   font-family: var(--font-heading);

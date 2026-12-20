@@ -281,7 +281,6 @@ export default function SiteStats() {
     <div className={styles.page}>
       <BackLink />
       <h1 className={styles.title}>סטטיסטיקות האתר</h1>
-      <p className={styles.lead}>מה מבשלים במשפחה, מה אוהבים, ומה מחכה שמישהו ייזכר בו.</p>
 
       <div className={styles.controls}>
         <div className={styles.ranges} role="group" aria-label="תקופה">
