@@ -25,7 +25,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 async function send(params) {
   const visitor = visitorId();
-  if (!supabase || !visitor) return;
+  // Local development (npm run dev) is not counted.
+  if (!supabase || !visitor || import.meta.env.DEV) return;
   try {
     await supabase.rpc('log_site_event', { p_visitor: visitor, p_device: device(), ...params });
   } catch {

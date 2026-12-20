@@ -5,7 +5,9 @@ import { hebrew } from '../data/hebrew';
 import './RecipeDetail.css';
 import { supabase, useSupabase } from '../lib/supabaseClient';
 import { processImageForUpload } from '../lib/imageUtils';
-import { resolveTitleEmoji, splitTitleEmoji } from '../lib/emojiUtils';
+import { splitTitleEmoji } from '../lib/emojiUtils';
+import BackLink from './BackLink';
+import Icon from './Icon';
 import { formatAmountToFraction, parseAmountToDecimal, formatMinutesHebrew, splitNumberParts, agreeWithAmount, convertScaledUnit, roundAmount, isApproximate, servingsFromRow } from '../lib/formatUtils';
 import ImageUploader from './ImageUploader';
 import FamilyPhotoUpload from './FamilyPhotoUpload';
@@ -586,8 +588,6 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
     return /^(https?:\/\/)/.test(s) || s.startsWith('data:') || s.startsWith('/storage/v1/object/public/') || /\.(jpg|jpeg|png|gif|webp|avif|svg)(\?.*)?$/i.test(s);
   };
 
-  // Prefer emoji from the recipe title (new behavior). Fallback to legacy `recipe.image` if it contains a short emoji.
-  const titleEmoji = resolveTitleEmoji(recipe.title, recipe.image);
   const titleName = splitTitleEmoji(recipe.title).name;
   const formatDate = (iso) => {
     if (!iso) return '';
@@ -605,7 +605,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   return (
     <div className="recipe-detail">
       <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 8 }}>
-        <Link to="/" className="back-button">חזרה לכל המתכונים</Link>
+        <BackLink />
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
         {user && (recipe.user_email === user.email || isAdminUser(user)) && (
@@ -630,7 +630,6 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
 
           <h1>
             {titleName}
-            <span style={{ marginRight: 8 }}>{titleEmoji}</span>
           </h1>
           <div
             style={{
@@ -664,7 +663,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
       </div>
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-        <button onClick={() => handleReaction()} className="reaction-button" style={{ opacity: reactions[recipe.id]?.liked ? 1 : 0.6 }}>👍 { (reactions[recipe.id] && reactions[recipe.id].likes) || 0 }</button>
+        <button onClick={() => handleReaction()} className="reaction-button" data-liked={reactions[recipe.id]?.liked ? 'true' : undefined}><Icon name="heart" /> { (reactions[recipe.id] && reactions[recipe.id].likes) || 0 }</button>
       </div>
 
       {(() => {
@@ -677,19 +676,19 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
           <div className="recipe-info">
             {prepText && (
               <div className="info-item">
-                <strong>⏱️ {hebrew.prepTimeLabel}</strong>
+                <strong><Icon name="clock" /> {hebrew.prepTimeLabel}</strong>
                 <p>{prepText}</p>
               </div>
             )}
             {cookText && (
               <div className="info-item">
-                <strong>⏱️ {hebrew.cookTime}</strong>
+                <strong><Icon name="clock" /> {hebrew.cookTime}</strong>
                 <p>{cookText}</p>
               </div>
             )}
             {servingsRaw != null && String(servingsRaw).trim() !== '' && (
               <div className="info-item">
-                <strong>👥 {hebrew.servings}</strong>
+                <strong><Icon name="users" /> {hebrew.servings}</strong>
                 <p>{(() => {
                   if (!isScaled) return servingsRaw;
                   // Scale when servings starts with a number ("4", "4-6", "12 עוגיות"), but not pan sizes ("26 ס״מ")
@@ -701,7 +700,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
             )}
             {difficultyText && (
               <div className="info-item">
-                <strong>📊 {hebrew.difficulty}</strong>
+                <strong><Icon name="chart" /> {hebrew.difficulty}</strong>
                 <p>{difficultyText}</p>
               </div>
             )}
@@ -720,7 +719,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
       {recipe.source ? (
         <>
           <div style={{ marginTop: 8, marginBottom: 12, direction: 'rtl', textAlign: 'right' }}>
-            <strong style={{ display: 'block', marginBottom: 4 }}>🔗 מקור</strong>
+            <strong style={{ display: 'block', marginBottom: 4 }}>מקור</strong>
             <div style={{ color: '#333', wordBreak: 'break-word' }}>
               {(() => {
                 const s = recipe.source;

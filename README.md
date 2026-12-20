@@ -146,7 +146,7 @@ Set the meal on each recipe in the add/edit form (**ארוחה בתפריט הש
 
 ## 10. Site statistics
 
-`09_analytics.sql` (replace `admin@example.com` first) adds a public stats page at `#/stats`, linked at the top of every page as **📊 סטטיסטיקות** (anyone can open it, no login needed). It shows page views and visitors, the hours and weekdays people visit, visits per day, the most-opened recipes, what people search for, the most-liked recipes, phone vs computer, and the latest activity. Pick a period (today, 7, 30, 90 days or everything); the page reloads its numbers every minute while open.
+`09_analytics.sql` (replace `admin@example.com` first) adds a public stats page at `#/stats`, linked at the top of every page as **📊 סטטיסטיקות** (anyone can open it, no login needed). It shows page views and visitors, the hours and weekdays people visit, visits per day, the most-opened recipes, what people search for, the most-liked recipes, phone vs computer, and the latest activity. Pick a period (today, 7, 30, 90 days or everything); the page reloads its numbers every hour while open (or press ↻).
 
 Each browser is counted by a random id it keeps for itself: no names, emails or IP addresses are stored, and the admin's own visits are not counted. Counting starts when the file is run.
 

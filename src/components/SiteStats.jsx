@@ -3,11 +3,12 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { displayTitle } from '../lib/emojiUtils';
 import styles from './SiteStats.module.css';
+import BackLink from './BackLink';
 
 // Site analytics (#/stats), open to everyone. Numbers come from get_site_analytics() in 09_analytics.sql
-// and reload every minute while the page is open, and whenever the tab comes back into view.
+// and reload every hour while the page is open.
 
-const REFRESH_MS = 60 * 1000;
+const REFRESH_MS = 60 * 60 * 1000;
 const RANGES = [
   { days: 1, label: 'היום' },
   { days: 7, label: '7 ימים' },
@@ -17,7 +18,6 @@ const RANGES = [
 ];
 const WEEKDAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
 const WEEKDAYS_SHORT = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
-const PAGE_NAMES = { '/': 'דף הבית', '/send': 'שליחת מתכון', '/inbox': 'תיבת הגשות' };
 
 const TZ = (() => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; }
@@ -26,7 +26,7 @@ const TZ = (() => {
 const fmt = (n) => Number(n || 0).toLocaleString('he-IL');
 const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 const shortDate = (iso) => {
-  const [, m, d] = String(iso).split('-');
+  const [, m, d] = String(iso).slice(0, 10).split('-');
   return `${Number(d)}.${Number(m)}`;
 };
 const timeAgo = (iso) => {
@@ -147,13 +147,10 @@ export default function SiteStats() {
 
   useEffect(() => {
     const first = setTimeout(load, 0);
-    const timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
-    const onVisible = () => { if (!document.hidden) load(); };
-    document.addEventListener('visibilitychange', onVisible);
+    const timer = setInterval(load, REFRESH_MS);
     return () => {
       clearTimeout(first);
       clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [load]);
 
@@ -169,8 +166,8 @@ export default function SiteStats() {
 
   return (
     <div className={styles.page}>
-      <Link to="/" className={styles.back}>← חזרה למתכונים</Link>
-      <h1 className={styles.title}>📊 סטטיסטיקות האתר</h1>
+      <BackLink />
+      <h1 className={styles.title}>סטטיסטיקות האתר</h1>
 
       <div className={styles.controls}>
         <div className={styles.ranges} role="group" aria-label="תקופה">
@@ -184,7 +181,7 @@ export default function SiteStats() {
           ))}
         </div>
         <div className={styles.updated}>
-          {updatedAt ? `עודכן ${timeAgo(updatedAt)} · מתעדכן אוטומטית כל דקה` : ''}
+          {updatedAt ? `עודכן ${timeAgo(updatedAt)} · מתעדכן אוטומטית כל שעה` : ''}
           <button className={styles.refresh} onClick={load} aria-label="רענון">↻</button>
         </div>
       </div>
@@ -235,7 +232,7 @@ export default function SiteStats() {
 
           <div className={styles.grid}>
             <section className={styles.card}>
-              <h2 className={styles.cardTitle}>🏆 המתכונים הכי נצפים</h2>
+              <h2 className={styles.cardTitle}>המתכונים הכי נצפים</h2>
               <RankList
                 empty="עוד לא נפתחו מתכונים בתקופה הזו."
                 rows={(data.top_recipes || []).map(r => ({
@@ -248,7 +245,7 @@ export default function SiteStats() {
             </section>
 
             <section className={styles.card}>
-              <h2 className={styles.cardTitle}>🔎 מה מחפשים</h2>
+              <h2 className={styles.cardTitle}>מה מחפשים</h2>
               <RankList
                 empty="אין חיפושים בתקופה הזו."
                 rows={(data.top_searches || []).map(s => ({ key: s.term, name: s.term, value: s.n }))}
@@ -256,7 +253,7 @@ export default function SiteStats() {
             </section>
 
             <section className={styles.card}>
-              <h2 className={styles.cardTitle}>👍 הכי הרבה לייקים (מאז ומעולם)</h2>
+              <h2 className={styles.cardTitle}>הכי אהובים (לפי לייקים)</h2>
               <RankList
                 empty="אין לייקים עדיין."
                 rows={(data.top_liked || []).map(r => ({
@@ -267,32 +264,10 @@ export default function SiteStats() {
               />
             </section>
 
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>🕒 פעילות אחרונה</h2>
-              {(data.recent || []).length === 0
-                ? <p className={styles.muted}>אין פעילות בתקופה הזו.</p>
-                : (
-                  <ul className={styles.recent}>
-                    {data.recent.map((e, idx) => (
-                      <li key={idx}>
-                        <span className={styles.recentWhen}>{timeAgo(e.at)}</span>
-                        <span>
-                          {e.kind === 'search'
-                            ? <>חיפוש: <strong>{e.term}</strong></>
-                            : e.title
-                              ? <>פתיחת <strong>{displayTitle(e.title)}</strong></>
-                              : PAGE_NAMES[e.path] || e.path}
-                        </span>
-                        <span className={styles.recentMeta}>{e.device === 'mobile' ? '📱' : '💻'}{e.logged_in ? ' · מחובר/ת' : ''}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-            </section>
           </div>
 
           <p className={styles.footnote}>
-            הנתונים נאספים מאז {shortDate(data.since)}. כל דפדפן נספר כמבקר אחד (בלי שמות או כתובות). הכניסות של המנהל/ת לא נספרות.
+            מוצגים נתונים מ-{shortDate(data.since)}. כל דפדפן נספר כמבקר אחד (בלי שמות או כתובות). הכניסות של המנהל/ת לא נספרות.
           </p>
         </>
       )}

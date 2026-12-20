@@ -1,0 +1,45 @@
+import React from 'react';
+
+// Thin line icons in the text color, used instead of colorful emoji in buttons and labels.
+// <Icon name="sun" /> — sized to the surrounding text (1em).
+const PATHS = {
+  send: <><path d="M21 3 10 14" /><path d="M21 3 14.5 21l-4-7-7-4L21 3z" /></>,
+  inbox: <><path d="M3 13 6 5h12l3 8v6H3z" /><path d="M3 13h5l1.5 2.5h5L16 13h5" /></>,
+  chart: <><path d="M4 20h16" /><path d="M7 16v-5" /><path d="M12 16V6" /><path d="M17 16V9" /></>,
+  dice: <><rect x="4" y="4" width="16" height="16" rx="3.5" /><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>,
+  moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,
+  calendar: <><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
+  pencil: <><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z" /><path d="m13.5 8.5 3 3" /></>,
+  // Points right: "back" in a right-to-left page.
+  arrowBack: <path d="M5 12h14M13 6l6 6-6 6" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
+  users: <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8" /><path d="M18.5 14.3A6.5 6.5 0 0 1 21.5 20" /></>,
+  heart: <path d="M12 20s-7.2-4.4-9-9.2A4.8 4.8 0 0 1 12 7.3a4.8 4.8 0 0 1 9 3.5C19.2 15.6 12 20 12 20z" />,
+  pot: <><path d="M4 10h16v5.5a4.5 4.5 0 0 1-4.5 4.5h-7A4.5 4.5 0 0 1 4 15.5V10z" /><path d="M2 10h2M20 10h2M9.5 6.5c0-1.2 1-1.3 1-2.5M14 6.5c0-1.2 1-1.3 1-2.5" /></>,
+  cake: <><path d="M4 20.5h16" /><path d="M5 20.5V13h14v7.5" /><path d="M5 16.3c1.7 1.1 3.3 1.1 5 0s3.3-1.1 5 0 2.8 1 4 .3" /><path d="M12 13V9.5" /><path d="M12 7.2c-.8-.7-.8-1.6 0-2.7.8 1.1.8 2 0 2.7z" /></>,
+  bread: <path d="M5.5 11.5a3.75 3.75 0 0 1 .5-7.5h12a3.75 3.75 0 0 1 .5 7.5V19a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z" />,
+};
+
+export default function Icon({ name, size = '1em', strokeWidth = 1.75, className, style, title }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={{ verticalAlign: '-0.15em', flexShrink: 0, ...style }}
+      aria-hidden={title ? undefined : 'true'}
+      role={title ? 'img' : undefined}
+    >
+      {title && <title>{title}</title>}
+      {PATHS[name]}
+    </svg>
+  );
+}

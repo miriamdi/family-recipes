@@ -4,22 +4,6 @@
   box-sizing: border-box;
 }
 
-:root {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color: #333;
-  background-color: #fafafa;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: #fafafa;
-}
-
 #root {
   width: 100%;
   min-height: 100vh;
@@ -29,20 +13,6 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 600;
 }
 
-a {
-  color: #FF6B6B;
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
 /* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 8px;
@@ -50,15 +20,15 @@ button {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #888;
+  background: #cfc6b8;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: #a89e90;
 }
 

@@ -8,6 +8,7 @@ import {
   DAY_NAMES, LEFTOVERS, additionsKey, currentWeekStart, dayDate, poolFor, randomMenu, randomForSlot, slotKey, slotKind,
 } from '../lib/meals';
 import styles from './WeeklyMenu.module.css';
+import Icon from './Icon';
 
 const HIDE_STORAGE = 'weeklyMenu.hidden';
 const DEVICE_STORAGE = 'weeklyMenu.deviceId';
@@ -26,7 +27,7 @@ function getDeviceId() {
   }
 }
 const KIND_LABEL = { lunch: 'צהריים', dinner: 'ערב', dessert: 'קינוח השבוע', bread: 'לחם השבוע' };
-const KIND_ICON = { lunch: '🌞', dinner: '🌙', dessert: '🍰', bread: '🍞' };
+const KIND_ICON = { lunch: 'sun', dinner: 'moon', dessert: 'cake', bread: 'bread' };
 
 const shortDate = (d) => `${d.getDate()}.${d.getMonth() + 1}`;
 
@@ -137,13 +138,13 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
     return (
       <div className={styles.slot} key={key}>
         <div className={styles.slotHead}>
-          <span className={styles.slotLabel}>{KIND_ICON[kind]} {KIND_LABEL[kind]}</span>
+          <span className={styles.slotLabel}><Icon name={KIND_ICON[kind]} /> {KIND_LABEL[kind]}</span>
           <span className={styles.slotActions}>
             {(pool.length > 0 || isMeal) && (
-              <button type="button" title="לבחור מתכון אחר" aria-label="לבחור מתכון אחר" onClick={() => setEditing(editing === key ? '' : key)}>✏️</button>
+              <button type="button" title="לבחור מתכון אחר" aria-label="לבחור מתכון אחר" onClick={() => setEditing(editing === key ? '' : key)}><Icon name="pencil" /></button>
             )}
             {pool.length > 1 && (
-              <button type="button" title="הגרלה" aria-label="להגריל מתכון אחר" onClick={() => save({ [key]: randomForSlot(key, menu, recipes) })}>🎲</button>
+              <button type="button" title="הגרלה" aria-label="להגריל מתכון אחר" onClick={() => save({ [key]: randomForSlot(key, menu, recipes) })}><Icon name="dice" /></button>
             )}
           </span>
         </div>
@@ -157,11 +158,11 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
             onBlur={() => setEditing('')}
           >
             <option value="">— בלי —</option>
-            {isMeal && <option value={LEFTOVERS}>🍲 שאריות</option>}
+            {isMeal && <option value={LEFTOVERS}>שאריות</option>}
             {pool.map(r => <option key={r.id} value={r.id}>{displayTitle(r.title, r.image)}</option>)}
           </select>
         ) : value === LEFTOVERS ? (
-          <span className={styles.leftovers}>🍲 שאריות</span>
+          <span className={styles.leftovers}><Icon name="pot" /> שאריות</span>
         ) : recipe ? (
           recipeLink(recipe)
         ) : (
@@ -178,7 +179,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
         ))}
 
         {isMeal && additionPool.length > 0 && adding !== key && (
-          <button type="button" className={styles.addButton} title="להוסיף מנה" aria-label="להוסיף מנה" onClick={() => setAdding(key)}>➕</button>
+          <button type="button" className={styles.addButton} title="להוסיף מנה" aria-label="להוסיף מנה" onClick={() => setAdding(key)}><Icon name="plus" /></button>
         )}
 
         {adding === key && (
@@ -200,9 +201,9 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
   return (
     <section className={styles.weeklyMenu} aria-label="התפריט השבועי">
       <div className={styles.header}>
-        <h2 className={styles.title}>🗓️ התפריט השבועי שלי <span className={styles.dates}>{shortDate(dayDate(weekStart, 0))}–{shortDate(end)}</span></h2>
+        <h2 className={styles.title}><Icon name="calendar" /> התפריט השבועי שלי <span className={styles.dates}>{shortDate(dayDate(weekStart, 0))}–{shortDate(end)}</span></h2>
         <div className={styles.headerActions}>
-          {!hidden && <button type="button" onClick={newMenu}>🎲 תפריט חדש</button>}
+          {!hidden && <button type="button" onClick={newMenu}><Icon name="dice" /> תפריט חדש</button>}
           <button type="button" onClick={toggleHidden}>{hidden ? 'להציג' : 'להסתיר'}</button>
         </div>
       </div>

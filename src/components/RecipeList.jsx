@@ -13,6 +13,7 @@ import { isAdminUser } from '../lib/config';
 import WeeklyMenu from './WeeklyMenu';
 import { poolFor } from '../lib/meals';
 import { logSearch } from '../lib/analytics';
+import Icon from './Icon';
 
 export default function RecipeList({ onSelectRecipe, user, displayName, userLoading }) {
   // start empty — when Supabase is configured we'll load DB results; otherwise load local fallback
@@ -276,19 +277,19 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             userLoading={userLoading}
           />
         ) : getFamilyKey() ? (
-          <Link to="/send" style={{ textDecoration: 'none', background: 'var(--add-color)', color: '#fff', padding: '10px 18px', borderRadius: 10, fontWeight: 700 }}>
-            📷 שליחת מתכון
+          <Link to="/send" className={styles.primaryLink}>
+            <Icon name="send" /> שליחת מתכון
           </Link>
         ) : (
-          <div style={{ fontSize: 13, opacity: 0.7 }}>
+          <div className={styles.hint}>
             התחברו כדי להוסיף מתכונים
           </div>
         )}
         {user && getFamilyKey() && (
-          <Link to="/send" style={{ fontSize: 14 }}>📷 שליחה מהירה (טקסט/תמונה)</Link>
+          <Link to="/send" className={styles.textLink}><Icon name="send" /> שליחה מהירה (טקסט/תמונה)</Link>
         )}
         {isAdminUser(user) && (
-          <Link to="/inbox" style={{ fontSize: 14 }}>📥 מתכונים שנשלחו</Link>
+          <Link to="/inbox" className={styles.textLink}><Icon name="inbox" /> מתכונים שנשלחו</Link>
         )}
 
         <div className={styles.searchRow}>
@@ -298,7 +299,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             onChange={e => setSearchQuery(e.target.value)}
             className={styles.searchInput}
           />
-          <button onClick={() => { setSearchQuery(''); setActiveCategory(''); setActiveTag(''); }} style={{ padding: '6px 10px' }}>נקה</button>
+          <button onClick={() => { setSearchQuery(''); setActiveCategory(''); setActiveTag(''); }} className={styles.ghostButton}>נקה</button>
         </div>
 
         <div className={styles.sortContainer}>
@@ -318,14 +319,14 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
           if (!pool || pool.length === 0) return;
           const choice = pool[Math.floor(Math.random() * pool.length)];
           navigate(`/recipe/${choice.id}`);
-        }}>🎲 מתכון אקראי</button>
-        {[['lunch', '🌞 רעיון לארוחת צהריים'], ['dinner', '🌙 רעיון לארוחת ערב']].map(([kind, label]) => (
+        }}><Icon name="dice" /> מתכון אקראי</button>
+        {[['lunch', 'sun', 'רעיון לארוחת צהריים'], ['dinner', 'moon', 'רעיון לארוחת ערב']].map(([kind, icon, label]) => (
           <button key={kind} className={styles.randomButton} onClick={() => {
             const pool = poolFor(kind, allRecipes);
             if (pool.length === 0) return;
             const choice = pool[Math.floor(Math.random() * pool.length)];
             navigate(`/recipe/${choice.id}`);
-          }}>{label}</button>
+          }}><Icon name={icon} /> {label}</button>
         ))}
       </div>
 
@@ -367,17 +368,17 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                       return (
                         <Link to={`/recipe/${recipe.id}`} key={recipe.id} className={styles.recipeCard}>
                           {previewImage ? (
-                            <div className={styles.previewImage}><img src={previewImage.image_url} alt={recipe.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>
+                            <div className={styles.previewImage}><img src={previewImage.image_url} alt={displayTitle(recipe.title)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /></div>
                           ) : titleEmoji ? (
-                            <div className={styles.previewEmoji}>{titleEmoji}</div>
+                            <div className={styles.previewEmoji}><span>{titleEmoji}</span></div>
                           ) : null}
 
                           <h3 className={styles.cardTitle}>{displayTitle(recipe.title, recipe.image)}</h3>
                           <p className={styles.recipeDescription}>{recipe.description}</p>
 
                           <div className={styles.recipeMeta}>
-                            {getRecipeTimeText(recipe) !== '—' && <span>⏱️ {getRecipeTimeText(recipe)}</span>}
-                            {getServingsText(recipe) !== '—' && <span>👥 {getServingsText(recipe)}</span>}
+                            {getRecipeTimeText(recipe) !== '—' && <span><Icon name="clock" /> {getRecipeTimeText(recipe)}</span>}
+                            {getServingsText(recipe) !== '—' && <span><Icon name="users" /> {getServingsText(recipe)}</span>}
                           </div>
 
                           {recipe.profiles?.display_name && (<div className={styles.author}>נוסף ע״י {recipe.profiles.display_name}</div>)}
@@ -386,12 +387,12 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                             {Array.isArray(recipe.tags) && recipe.tags.length > 0 && (
                               <div style={{ marginBottom: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                                 {recipe.tags.map((t, idx) => (
-                                  <button key={idx} onClick={(e) => { e.preventDefault(); setActiveTag(t); }} style={{ background: 'var(--chip-bg)', padding: '6px 8px', borderRadius: 999, fontSize: 13, border: '1px solid var(--muted-border)', cursor: 'pointer' }}>{t}</button>
+                                  <button key={idx} onClick={(e) => { e.preventDefault(); setActiveTag(t); }} className={styles.tag}>{t}</button>
                                 ))}
                               </div>
                             )}
-                            <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} style={{ opacity: r.liked ? 1 : 0.6 }} aria-pressed={!!r.liked} aria-label={`לאהוב ${recipe.title}`}>
-                              👍 {r.likes || 0}
+                            <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} data-liked={r.liked ? 'true' : undefined} aria-pressed={!!r.liked} aria-label={`לאהוב ${displayTitle(recipe.title)}`}>
+                              <Icon name="heart" /> {r.likes || 0}
                             </button>
                           </div>
                         </Link>
@@ -414,18 +415,18 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                 <Link to={`/recipe/${recipe.id}`} key={recipe.id} className={styles.recipeCard}>
                   {previewImage ? (
                     <div className={styles.previewImage}>
-                      <img src={previewImage.image_url} alt={recipe.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <img src={previewImage.image_url} alt={displayTitle(recipe.title)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                     </div>
                   ) : titleEmoji ? (
-                    <div className={styles.previewEmoji}>{titleEmoji}</div>
+                    <div className={styles.previewEmoji}><span>{titleEmoji}</span></div>
                   ) : null}
 
                   <h3 className={styles.cardTitle}>{displayTitle(recipe.title, recipe.image)}</h3>
                   <p className={styles.recipeDescription}>{recipe.description}</p>
 
                   <div className={styles.recipeMeta}>
-                    {getRecipeTimeText(recipe) !== '—' && <span>⏱️ {getRecipeTimeText(recipe)}</span>}
-                    {getServingsText(recipe) !== '—' && <span>👥 {getServingsText(recipe)}</span>}
+                    {getRecipeTimeText(recipe) !== '—' && <span><Icon name="clock" /> {getRecipeTimeText(recipe)}</span>}
+                    {getServingsText(recipe) !== '—' && <span><Icon name="users" /> {getServingsText(recipe)}</span>}
                   </div>
 
                   {recipe.profiles?.display_name && (
@@ -436,12 +437,12 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                     {Array.isArray(recipe.tags) && recipe.tags.length > 0 && (
                       <div style={{ marginBottom: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                                 {recipe.tags.map((t, idx) => (
-                                  <button key={idx} onClick={(e) => { e.preventDefault(); setActiveTag(t); }} style={{ background: 'var(--chip-bg)', padding: '6px 8px', borderRadius: 999, fontSize: 13, border: '1px solid var(--muted-border)', cursor: 'pointer' }}>{t}</button>
+                                  <button key={idx} onClick={(e) => { e.preventDefault(); setActiveTag(t); }} className={styles.tag}>{t}</button>
                                 ))}
                       </div>
                     )}
-                    <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} style={{ opacity: r.liked ? 1 : 0.6 }} aria-pressed={!!r.liked} aria-label={`לאהוב ${recipe.title}`}>
-                      👍 {r.likes || 0}
+                    <button onClick={(e) => handleReaction(e, recipe.id)} className={styles.reactionButton} data-liked={r.liked ? 'true' : undefined} aria-pressed={!!r.liked} aria-label={`לאהוב ${displayTitle(recipe.title)}`}>
+                      <Icon name="heart" /> {r.likes || 0}
                     </button>
                   </div>
                 </Link>

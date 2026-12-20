@@ -6,6 +6,7 @@ import { supabase, useSupabase } from './lib/supabaseClient';
 import { getOrCreateProfile } from './lib/profile';
 import { Link, useLocation } from 'react-router-dom';
 import { logPageView } from './lib/analytics';
+import Icon from './components/Icon';
 
 const CREDIT_NAME = 'Miriam Dissen';
 const CREDIT_URL = 'https://www.linkedin.com/in/miriam-dissen/';
@@ -164,8 +165,8 @@ function App({ children }) {
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 12 }}>
-        <Link to="/stats" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>📊 סטטיסטיקות</Link>
+      <div className="top-bar">
+        <Link to="/stats" className="top-bar__link"><Icon name="chart" /> סטטיסטיקות</Link>
         <AuthControls user={user} setUser={setUser} displayName={displayName} setDisplayName={setDisplayName} userLoading={userLoading} />
       </div>
 

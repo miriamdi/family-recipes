@@ -1,39 +1,42 @@
 :root {
-  /* Fonts (loaded from Google Fonts in index.html) */
+  /* Fonts (loaded from Google Fonts in index.html): a serif for headings, one sans-serif for everything else */
   --font-heading: 'Frank Ruhl Libre', serif;
-  --font-ui: 'Heebo', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-  --font-body: 'Assistant', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  --font-body: 'Assistant', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-ui: var(--font-body);
 
-  --bg: #f9eecc; /* light beige background */
-  --surface: #ecebdc;
-  --muted: #356b78;
-  --text: #000000; /* recipe text stays black */
-  --heading-color: #6F4E37; /* coffee brown for main headings */
-  --subheading-color: #2f7683; /* coral for subheadings and accents */
-  --brand: var(--subheading-color);
-  --add-color: #1b904e; /* green for additions */
-  --add-color-rgb: 76,175,80;
-  --danger: #861111; /* red for deletions */
-  --danger-rgb: 211,47,47;
-  --highlight: #FFF3E0;
-  --card-shadow: 0 8px 30px rgba(17,24,39,0.06);
-  --shadow: 0 4px 18px rgba(60, 221, 194, 0.06);
-  --success: var(--add-color);
+  /* One warm palette: cream page, white cards, coffee headings, teal for anything you can press */
+  --bg: #faf6ef;
+  --surface: #ffffff;
+  --text: #2a2420;
+  --muted: #6f655c;              /* secondary text */
+  --heading-color: #5b3f2c;      /* coffee brown */
+  --subheading-color: #2f6f7a;
+  --accent: #2f6f7a;             /* teal: links and buttons */
+  --accent-rgb: 47,111,122;
+  --accent-soft: #e8f0f1;
+  --brand: var(--accent);
+  --add-color: var(--accent);    /* main action buttons */
+  --add-color-rgb: var(--accent-rgb);
+  --random-pink: var(--accent);
+  --danger: #8f2a22;
+  --danger-rgb: 143,42,34;
+  --like: #b5524a;               /* a liked heart */
+  --highlight: #f7f1e6;
+  --success: var(--accent);
+  --card-shadow: 0 1px 2px rgba(60,40,20,0.04), 0 6px 20px rgba(60,40,20,0.05);
+  --shadow: var(--card-shadow);
   --radius: 14px;
   --gap: 18px;
   --section-gap: 12px;
   --max-width: 1200px;
-  --focus: 3px solid rgba(255,107,107,0.14);
-  /* Additional palette tokens used across components */
-  --accent: #2f7683;
-  --chip-bg: #f1f4f6;
-  --muted-border: rgba(0,0,0,0.06);
-  --light-border: #ddd;
-  --preview-emoji-bg: #f6f7f8;
-  --reaction-bg: #f7f8f9;
-  --reaction-border: #e6e7e8;
-  --reaction-hover-bg: #eef1f5;
-  --random-pink: #a95f8c;;
+  --focus: 0 0 0 3px rgba(47,111,122,0.25);
+  --chip-bg: #f3eee6;
+  --muted-border: #ece5da;
+  --light-border: #e3dbcf;
+  --preview-emoji-bg: #f5f0e8;
+  --reaction-bg: #fff;
+  --reaction-border: var(--light-border);
+  --reaction-hover-bg: var(--chip-bg);
 }
 
 html, body, #root {
@@ -165,3 +168,66 @@ h3 { font-size: 1.05rem; font-weight: 600; }
 .muted { color:var(--muted); }
 
 .visuallyHidden { position: absolute !important; height: 1px; width: 1px; overflow: hidden; clip: rect(1px, 1px, 1px, 1px); white-space: nowrap; }
+
+/* Links: the same teal everywhere */
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Plain buttons and fields get one calm look; components with their own classes override this
+   (:where keeps it at zero specificity). */
+:where(button) {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--light-border);
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+:where(button):hover { background: var(--chip-bg); }
+:where(button):disabled { opacity: 0.6; cursor: default; }
+:where(input, select, textarea) { font: inherit; color: var(--text); }
+
+/* "Back to the recipes" on every inner page (components/BackLink.jsx) */
+.back-link {
+  display: inline-flex;
+  align-self: flex-start;  /* keep its own width inside flex columns (send page) */
+  width: fit-content;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px 7px 14px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  border: 1px solid var(--light-border);
+  background: #fff;
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  box-shadow: 0 1px 2px rgba(60,40,20,0.05);
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.back-link:hover {
+  text-decoration: none;
+  background: var(--accent-soft);
+  border-color: rgba(var(--accent-rgb), 0.35);
+}
+.back-link svg { transition: transform 0.15s; }
+.back-link:hover svg { transform: translateX(3px); }
+
+/* Top bar: stats link on the right, login on the left */
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  font-size: 0.92rem;
+}
+.top-bar__link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }

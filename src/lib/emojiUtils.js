@@ -210,11 +210,10 @@ export function resolveTitleEmoji(title = '', fallback = '') {
   return matched;
 }
 
-// "<name> <emoji>" — the emoji ends up on the left in RTL.
+// The recipe name as shown on the site: without its emoji (the emoji stays stored with the recipe).
+// eslint-disable-next-line no-unused-vars
 export function displayTitle(title = '', fallback = '') {
-  const { name } = splitTitleEmoji(title);
-  const emoji = resolveTitleEmoji(title, fallback);
-  return emoji ? `${name} ${emoji}` : name;
+  return splitTitleEmoji(title).name;
 }
 
 // Kept for older imports: the emoji at the start of the text, or null.

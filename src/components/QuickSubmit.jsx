@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { getFamilyKey, forgetFamilyKey, getSavedSenderName, sendSubmission } from '../lib/familySubmit';
 import './QuickSubmit.css';
+import BackLink from './BackLink';
 
 const MAX_PHOTOS = 10;
 
@@ -79,7 +80,7 @@ export default function QuickSubmit({ displayName }) {
           <div className="qs-done-icon">🔒</div>
           <h1>הקישור לא שלם</h1>
           <p>כדי לשלוח מתכון צריך את הקישור המשפחתי המלא. בקשו אותו שוב מהמשפחה.</p>
-          <Link to="/" className="qs-back">חזרה לאתר המתכונים</Link>
+          <div className="qs-back"><BackLink /></div>
         </div>
       </div>
     );
@@ -93,7 +94,7 @@ export default function QuickSubmit({ displayName }) {
           <h1>תודה, {name}!</h1>
           <p>המתכון נשלח ויופיע באתר אחרי שנסדר אותו.</p>
           <button className="qs-send" onClick={() => setSent(false)}>שליחת מתכון נוסף</button>
-          <Link to="/" className="qs-back">חזרה לאתר המתכונים</Link>
+          <div className="qs-back"><BackLink /></div>
         </div>
       </div>
     );
@@ -102,7 +103,7 @@ export default function QuickSubmit({ displayName }) {
   return (
     <div className="qs">
       <form className="qs-card" onSubmit={send}>
-        <Link to="/" className="qs-home">→ חזרה לכל המתכונים</Link>
+        <BackLink />
         <h1>שליחת מתכון</h1>
         <p className="qs-hint">אפשר לכתוב, להדביק, או פשוט לצלם את המתכון. אנחנו כבר נסדר אותו.</p>
 

@@ -1,6 +1,6 @@
 .weeklyMenu {
-  background: #fffdf6;
-  border: 1px solid var(--light-border);
+  background: var(--surface);
+  border: 1px solid var(--muted-border);
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
   padding: 14px 16px;
@@ -18,9 +18,15 @@
 
 .title {
   margin: 0;
-  font-size: 1.3rem;
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
   color: var(--heading-color);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
+.title > svg { color: var(--accent); }
 
 .dates {
   font-size: 0.8em;
@@ -34,8 +40,13 @@
 }
 
 .headerActions button {
-  padding: 6px 12px;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--accent);
+  font-weight: 600;
   border: 1px solid var(--light-border);
   background: #fff;
   cursor: pointer;
@@ -97,6 +108,9 @@
 }
 
 .slotLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--muted);
   font-size: 0.82rem;
   white-space: nowrap;
@@ -115,6 +129,9 @@
 
 .leftovers {
   font-style: italic;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .empty {
@@ -161,6 +178,8 @@
   align-self: flex-start;
   background: none;
   border: none;
+  color: var(--accent);
+  display: inline-flex;
   cursor: pointer;
   padding: 0 2px;
   font-size: 0.8rem;
@@ -181,6 +200,8 @@
 .slotActions button {
   background: none;
   border: none;
+  color: var(--muted);
+  display: inline-flex;
   cursor: pointer;
   padding: 1px 3px;
   font-size: 0.85rem;
@@ -209,8 +230,8 @@
 .bottomHide {
   display: block;
   margin: 12px auto 0 0;
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
   border: 1px solid var(--light-border);
   background: #fff;
   cursor: pointer;

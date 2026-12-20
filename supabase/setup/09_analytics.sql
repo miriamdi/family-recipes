@@ -112,7 +112,7 @@ BEGIN
       'recipes_opened', (SELECT count(DISTINCT recipe_id) FROM views WHERE recipe_id IS NOT NULL)
     ),
     'by_day', (
-      SELECT coalesce(jsonb_agg(jsonb_build_object('day', d.day, 'views', coalesce(c.views, 0), 'visitors', coalesce(c.visitors, 0)) ORDER BY d.day), '[]'::jsonb)
+      SELECT coalesce(jsonb_agg(jsonb_build_object('day', d.day::date, 'views', coalesce(c.views, 0), 'visitors', coalesce(c.visitors, 0)) ORDER BY d.day), '[]'::jsonb)
       FROM generate_series(first_day, today, interval '1 day') AS d(day)
       LEFT JOIN (
         SELECT local_ts::date AS day, count(*) AS views, count(DISTINCT visitor) AS visitors
@@ -147,13 +147,6 @@ BEGIN
       SELECT coalesce(jsonb_agg(x ORDER BY x.likes DESC), '[]'::jsonb) FROM (
         SELECT r.id, r.title, rx.likes FROM public.reactions rx JOIN public.recipes r ON r.id = rx.recipe_id
         WHERE rx.likes > 0 ORDER BY rx.likes DESC LIMIT 10
-      ) x
-    ),
-    'recent', (
-      SELECT coalesce(jsonb_agg(x ORDER BY x.at DESC), '[]'::jsonb) FROM (
-        SELECT e.created_at AS at, e.kind, e.path, e.term, e.device, e.logged_in, r.title
-        FROM ev e LEFT JOIN public.recipes r ON r.id = e.recipe_id
-        ORDER BY e.created_at DESC LIMIT 20
       ) x
     )
   ) INTO result;
