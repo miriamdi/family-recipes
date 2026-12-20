@@ -15,6 +15,7 @@ const LOGO_URL = `${import.meta.env.BASE_URL}logo.png`;
 
 const CREDIT_NAME = 'Miriam Dissen';
 const CREDIT_URL = 'https://www.linkedin.com/in/miriam-dissen/';
+const REPO_URL = 'https://github.com/miriamdi/family-recipes';
 
 // Email not on the family list: offer to send the admin a request to add it.
 async function requestAccess(email) {
@@ -243,6 +244,11 @@ function App({ children }) {
       <footer className="site-credit" dir="ltr">
         by <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer">{CREDIT_NAME}</a>{' '}
         <span className="site-credit__heart" aria-hidden="true">♥</span>
+        {' · '}
+        <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <div className="site-credit__note">
+          Feel free to take it, contribute, and cook something delicious with your family.
+        </div>
       </footer>
     </div>
   );
