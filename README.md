@@ -127,6 +127,8 @@ ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 
 Without your own domain, Resend only delivers to the address you signed up with, so use the admin email.
 
+**Login requests.** Run `10_access_requests.sql` (after the Resend key above; replace the email in the file first). When someone tries to log in with an email that isn't on the family list, the site asks for their name and emails you the request, with the line to paste in the SQL Editor to approve it. To limit spam, each address can ask once a day, and at most 20 requests a day are sent. Without this file, they just see that their email isn't on the list.
+
 **Likes through a server function.** Set `VITE_REACTIONS_API_URL` to `https://<ref>.supabase.co/functions/v1/reaction-upsert` (in `.env.local` and as a secret), and add it under `env:` in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ## 9. Weekly menu

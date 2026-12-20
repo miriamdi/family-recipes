@@ -11,6 +11,27 @@ import Icon from './components/Icon';
 const CREDIT_NAME = 'Miriam Dissen';
 const CREDIT_URL = 'https://www.linkedin.com/in/miriam-dissen/';
 
+// Email not on the family list: offer to send the admin a request to add it.
+async function requestAccess(email) {
+  const name = window.prompt(
+    'האימייל הזה עוד לא ברשימת המשפחה.\nאפשר לשלוח בקשה להוספה. נא לכתוב את השם שלך:'
+  );
+  if (name === null) return;
+  const { data, error } = await supabase.rpc('request_access', { p_email: email, p_name: name });
+  if (error) {
+    console.error('Access request error:', error);
+    alert('האימייל שלך לא מעודכן במערכת');
+  } else if (data === 'approved') {
+    alert('האימייל כבר ברשימה, נא לנסות להתחבר שוב');
+  } else if (data === 'invalid') {
+    alert('כתובת האימייל לא תקינה');
+  } else if (data === 'limited') {
+    alert('אי אפשר לשלוח בקשות כרגע, נא לנסות שוב מחר');
+  } else {
+    alert('הבקשה נשלחה! אחרי שתאושר אפשר יהיה להתחבר עם האימייל הזה.');
+  }
+}
+
 function AuthControls({ user, setUser, displayName, setDisplayName, userLoading }) {
   const login = async () => {
     if (!useSupabase || !supabase) {
@@ -33,7 +54,7 @@ function AuthControls({ user, setUser, displayName, setDisplayName, userLoading 
 
       if (error) throw error;
       if (!data) {
-        alert('האימייל שלך לא מעודכן במערכת');
+        await requestAccess(email);
         return;
       }
 
