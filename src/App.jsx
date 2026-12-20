@@ -44,6 +44,11 @@ function AuthControls({ user, setUser, displayName, setDisplayName, userLoading 
     let email = window.prompt('נא להכניס את האימייל שלך לקבלת לינק להתחברות');
     if (!email) return;
     email = email.trim().toLowerCase();
+    // Same rule as request_access() in 10_access_requests.sql.
+    if (email.length > 254 || !/^[^@\s<>"']+@[^@\s<>"']+\.[^@\s<>"']+$/.test(email)) {
+      alert('כתובת האימייל לא תקינה');
+      return;
+    }
 
     try {
       const { data, error } = await supabase
