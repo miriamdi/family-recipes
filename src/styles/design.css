@@ -303,23 +303,22 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   font-size: 1.15rem;
   color: var(--heading-color);
 }
-.site-header__mini svg { color: var(--accent); font-size: 1.3em; }
+.site-header__mini img { width: 34px; height: 34px; }
 .site-header__mini:hover { text-decoration: none; color: var(--accent); }
 
 .site-header__brand { text-align: center; padding: 4px 0 22px; }
 .site-header__badge {
-  width: 68px;
-  height: 68px;
+  width: 104px;
+  height: 104px;
   margin: 0 auto 10px;
   border-radius: 50%;
   background: #fff;
-  color: var(--accent);
-  font-size: 2.7rem;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 2px 10px rgba(var(--pink-rgb), 0.22);
 }
+.site-header__badge img { width: 88px; height: 88px; }
 .site-header__title {
   font-family: var(--font-heading);
   color: var(--heading-color);
@@ -333,7 +332,8 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 600px) {
   .site-header { margin: 10px 12px 18px; padding: 10px 12px; border-radius: 20px; }
   .site-header__title { font-size: 2rem; }
-  .site-header__badge { width: 56px; height: 56px; font-size: 2.2rem; }
+  .site-header__badge { width: 84px; height: 84px; }
+  .site-header__badge img { width: 72px; height: 72px; }
   .site-header__mini span { display: none; }
   .hide-on-phone { display: none; }
   .header-pill { padding: 5px 12px; font-size: 0.85rem; }
