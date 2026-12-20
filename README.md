@@ -56,7 +56,7 @@ Supabase holds the recipes, the logins and the photos.
 1. In Supabase, click **New project**. Pick any name and a region near you. Save the database password somewhere safe.
 2. Open **Project Settings → API** and keep this page open. You'll need the **Project URL** and the **anon** (public) key in step 7.
    Leave the **service_role** key where it is: it is secret and must never go in the website or GitHub.
-3. Create the database. In the left menu open **SQL Editor**. For each file in [`supabase/setup/`](supabase/setup), in order (`01` to `06`, then `08`):
+3. Create the database. In the left menu open **SQL Editor**. For each file in [`supabase/setup/`](supabase/setup), in order (`01`, `02`, `04`, `05`, `06`, then `08`):
    1. Open the file on GitHub and copy all its text.
    2. Paste it into a new query in the SQL Editor.
    3. Replace every `admin@example.com` with your own email, in lowercase.

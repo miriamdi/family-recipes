@@ -224,6 +224,9 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
           </div>
         </div>
       )}
+      {!hidden && (
+        <button type="button" className={styles.bottomHide} onClick={toggleHidden}>להסתיר</button>
+      )}
     </section>
   );
 }

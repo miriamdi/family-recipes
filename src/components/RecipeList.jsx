@@ -251,7 +251,6 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
 
   return (
     <div className={styles.recipeList}>
-      {/* Proposals link removed per request */}
       <h1 className={styles.title}>{hebrew.title}</h1>
       <p className={styles.subtitle}>{hebrew.subtitle}</p>
 

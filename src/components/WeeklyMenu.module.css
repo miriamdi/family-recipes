@@ -205,6 +205,18 @@
   padding: 8px 10px;
 }
 
+/* Phones: a second hide button under the long menu, so there's no need to scroll back up. */
+.bottomHide {
+  display: block;
+  margin: 12px auto 0 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--light-border);
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
 /* Computer: the whole week in one row, dessert and bread in a column at the end. */
 @media (min-width: 900px) {
   .board {
@@ -218,6 +230,10 @@
 
   .extras {
     grid-template-columns: 1fr;
+  }
+
+  .bottomHide {
+    display: none;
   }
 }
 
