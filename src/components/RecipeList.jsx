@@ -11,6 +11,7 @@ import { formatMinutesHebrew, servingsFromRow } from '../lib/formatUtils';
 import { getFamilyKey } from '../lib/familySubmit';
 import { isAdminUser } from '../lib/config';
 import WeeklyMenu from './WeeklyMenu';
+import { poolFor } from '../lib/meals';
 
 export default function RecipeList({ onSelectRecipe, user, displayName, userLoading }) {
   // start empty — when Supabase is configured we'll load DB results; otherwise load local fallback
@@ -297,6 +298,14 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             const choice = pool[Math.floor(Math.random() * pool.length)];
             navigate(`/recipe/${choice.id}`);
           }}>מתכון אקראי</button>
+          {[['lunch', '🌞 צהריים אקראי'], ['dinner', '🌙 ערב אקראי']].map(([kind, label]) => (
+            <button key={kind} className={styles.randomButton} onClick={() => {
+              const pool = poolFor(kind, allRecipes);
+              if (pool.length === 0) return;
+              const choice = pool[Math.floor(Math.random() * pool.length)];
+              navigate(`/recipe/${choice.id}`);
+            }}>{label}</button>
+          ))}
         </div>
 
         <div className={styles.sortContainer}>
