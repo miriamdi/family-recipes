@@ -247,7 +247,7 @@ function App({ children }) {
         {' · '}
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
         <div className="site-credit__note">
-          Feel free to take it, contribute, and cook something delicious with your family.
+          Open source: you are welcome to use it and contribute.
         </div>
       </footer>
     </div>
