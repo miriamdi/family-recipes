@@ -298,7 +298,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             const choice = pool[Math.floor(Math.random() * pool.length)];
             navigate(`/recipe/${choice.id}`);
           }}>מתכון אקראי</button>
-          {[['lunch', '🌞 צהריים אקראי'], ['dinner', '🌙 ערב אקראי']].map(([kind, label]) => (
+          {[['lunch', '🌞 רעיון לארוחת צהריים'], ['dinner', '🌙 רעיון לארוחת ערב']].map(([kind, label]) => (
             <button key={kind} className={styles.randomButton} onClick={() => {
               const pool = poolFor(kind, allRecipes);
               if (pool.length === 0) return;
