@@ -34,6 +34,22 @@ function RecipeRows({ items, dateLabel, empty }) {
   );
 }
 
+function PhotoGrid({ photos, showBy = false }) {
+  return (
+    <div className={styles.photos}>
+      {photos.map(p => {
+        const caption = displayTitle(p.title) + (showBy && p.by ? ` · מאת ${p.by}` : '');
+        return (
+          <Link key={p.id} to={`/recipe/${p.recipe_id}`} className={styles.photo} title={caption}>
+            <img src={p.image_url} alt={displayTitle(p.title) || 'תמונה'} loading="lazy" />
+            <span className={styles.photoCaption}>{caption}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function MyAccount({ user, displayName, setDisplayName, userLoading }) {
   const [draft, setDraft] = useState(null);         // null until the person types
   const name = draft ?? displayName ?? '';
@@ -42,6 +58,7 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
   const [forOthers, setForOthers] = useState([]);   // approved from the inbox: uploader_name is someone else
   const [edited, setEdited] = useState([]);
   const [photos, setPhotos] = useState([]);
+  const [photosForOthers, setPhotosForOthers] = useState([]);   // approved from the inbox
   const [loading, setLoading] = useState(true);
   const [editsMissing, setEditsMissing] = useState(false);
 
@@ -53,7 +70,7 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
       const [addedRes, editsRes, photosRes] = await Promise.all([
         supabase.from('recipes').select('id, title, created_at, uploader_name').eq('user_id', user.id).order('created_at', { ascending: false }),
         supabase.from('recipe_edits').select('recipe_id, edited_at').eq('user_id', user.id).order('edited_at', { ascending: false }).limit(500),
-        supabase.from('recipe_images').select('id, recipe_id, image_url, created_at').eq('uploaded_by_user_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('recipe_images').select('id, recipe_id, image_url, created_at, uploaded_by_user_name').eq('uploaded_by_user_id', user.id).order('created_at', { ascending: false }),
       ]);
       if (cancelled) return;
 
@@ -89,7 +106,10 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
       setEdited([...lastEdit.entries()]
         .filter(([id]) => titles.has(id))
         .map(([id, date]) => ({ id, title: titles.get(id), date })));
-      setPhotos(photoRows.map(p => ({ ...p, title: titles.get(p.recipe_id) || '' })));
+      const withTitles = photoRows.map(p => ({ ...p, title: titles.get(p.recipe_id) || '', by: (p.uploaded_by_user_name || '').trim() }));
+      const byOther = (p) => p.by && p.by !== myName;
+      setPhotos(withTitles.filter(p => !byOther(p)));
+      setPhotosForOthers(withTitles.filter(byOther));
       setLoading(false);
     })();
     return () => { cancelled = true; };
@@ -194,19 +214,16 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
 
           <section className={styles.card}>
             <h2 className={styles.cardTitle}><Icon name="camera" /> תמונות שהעליתי</h2>
-            {photos.length ? (
-              <div className={styles.photos}>
-                {photos.map(p => (
-                  <Link key={p.id} to={`/recipe/${p.recipe_id}`} className={styles.photo} title={displayTitle(p.title)}>
-                    <img src={p.image_url} alt={displayTitle(p.title) || 'תמונה'} loading="lazy" />
-                    <span className={styles.photoCaption}>{displayTitle(p.title)}</span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className={styles.empty}>עוד לא העלית תמונות.</p>
-            )}
+            {photos.length ? <PhotoGrid photos={photos} /> : <p className={styles.empty}>עוד לא העלית תמונות.</p>}
           </section>
+
+          {photosForOthers.length > 0 && (
+            <section className={styles.card}>
+              <h2 className={styles.cardTitle}><Icon name="inbox" /> תמונות שהעליתי בשביל אחרים</h2>
+              <p className={styles.note}>תמונות שאושרו מתיבת ההצעות. באתר הן מופיעות בשם השולח.</p>
+              <PhotoGrid photos={photosForOthers} showBy />
+            </section>
+          )}
         </>
       )}
     </div>
