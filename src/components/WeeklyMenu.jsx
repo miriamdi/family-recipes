@@ -83,8 +83,13 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
   if (!allowed) return null;
   if (hidden) {
     return (
-      <button type="button" className={styles.openButton} onClick={toggleHidden}>
-        <Icon name="calendar" /> התפריט השבועי שלי
+      <button type="button" className={styles.openButton} onClick={toggleHidden} aria-expanded="false">
+        <Icon name="calendar" />
+        <span className={styles.openText}>
+          <span className={styles.openTitle}>התפריט השבועי שלי</span>
+          <span className={styles.openHint}>לחצו לפתיחה: צהריים וערב לכל יום</span>
+        </span>
+        <span className={styles.openChevron} aria-hidden="true" />
       </button>
     );
   }
