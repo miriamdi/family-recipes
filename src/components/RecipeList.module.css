@@ -73,7 +73,7 @@
 .menuRow { flex: 0 0 100%; }
 .menuRow:empty { display: none; }
 
-.sortContainer { display: flex; align-items: center; gap: 8px; }
+.sortContainer { display: flex; align-items: center; gap: 8px; margin-right: auto; }
 .sortLabel { color: var(--muted); font-size: 0.92rem; }
 .sortSelect {
   padding: 7px 12px;
