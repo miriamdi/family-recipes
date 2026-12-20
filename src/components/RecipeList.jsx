@@ -319,14 +319,14 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
           if (!pool || pool.length === 0) return;
           const choice = pool[Math.floor(Math.random() * pool.length)];
           navigate(`/recipe/${choice.id}`);
-        }}><Icon name="dice" /> מתכון אקראי</button>
-        {[['lunch', 'sun', 'רעיון לארוחת צהריים'], ['dinner', 'moon', 'רעיון לארוחת ערב']].map(([kind, icon, label]) => (
+        }}><Icon name="dice" /> <span className={styles.twoLines}><span>מתכון</span><span>אקראי</span></span></button>
+        {[['lunch', 'sun', 'לארוחת צהריים'], ['dinner', 'moon', 'לארוחת ערב']].map(([kind, icon, label]) => (
           <button key={kind} className={styles.randomButton} onClick={() => {
             const pool = poolFor(kind, allRecipes);
             if (pool.length === 0) return;
             const choice = pool[Math.floor(Math.random() * pool.length)];
             navigate(`/recipe/${choice.id}`);
-          }}><Icon name={icon} /> {label}</button>
+          }}><Icon name={icon} /> <span className={styles.twoLines}><span>רעיון</span><span>{label}</span></span></button>
         ))}
       </div>
 
