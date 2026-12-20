@@ -321,6 +321,23 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
           <button onClick={() => { setSearchQuery(''); setActiveCategory(''); setActiveTag(''); }} className={styles.ghostButton}>נקה</button>
         </div>
 
+        <div className={styles.randomRow}>
+          <button className={styles.randomButton} onClick={() => {
+            const pool = (filteredRecipes && filteredRecipes.length) ? filteredRecipes : allRecipes;
+            if (!pool || pool.length === 0) return;
+            const choice = pool[Math.floor(Math.random() * pool.length)];
+            navigate(`/recipe/${choice.id}`);
+          }}><Icon name="dice" /> <span className={styles.twoLines}><span>מתכון</span><span>אקראי</span></span></button>
+          {[['lunch', 'sun', 'לארוחת צהריים', 'לצהריים'], ['dinner', 'moon', 'לארוחת ערב', 'לערב']].map(([kind, icon, label, short]) => (
+            <button key={kind} className={styles.randomButton} onClick={() => {
+              const pool = poolFor(kind, allRecipes);
+              if (pool.length === 0) return;
+              const choice = pool[Math.floor(Math.random() * pool.length)];
+              navigate(`/recipe/${choice.id}`);
+            }}><Icon name={icon} /> <span className={styles.twoLines}><span>רעיון</span><span className={styles.longLabel}>{label}</span><span className={styles.shortLabel}>{short}</span></span></button>
+          ))}
+        </div>
+
         <div className={styles.sortContainer}>
           <label className={styles.sortLabel}>סדר לפי:</label>
           <select className={styles.sortSelect} value={sortBy} onChange={(e) => setSortBy(e.target.value)}>
@@ -333,22 +350,6 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
         </div>
       </div>
 
-      <div className={styles.randomRow}>
-        <button className={styles.randomButton} onClick={() => {
-          const pool = (filteredRecipes && filteredRecipes.length) ? filteredRecipes : allRecipes;
-          if (!pool || pool.length === 0) return;
-          const choice = pool[Math.floor(Math.random() * pool.length)];
-          navigate(`/recipe/${choice.id}`);
-        }}><Icon name="dice" /> <span className={styles.twoLines}><span>מתכון</span><span>אקראי</span></span></button>
-        {[['lunch', 'sun', 'לארוחת צהריים'], ['dinner', 'moon', 'לארוחת ערב']].map(([kind, icon, label]) => (
-          <button key={kind} className={styles.randomButton} onClick={() => {
-            const pool = poolFor(kind, allRecipes);
-            if (pool.length === 0) return;
-            const choice = pool[Math.floor(Math.random() * pool.length)];
-            navigate(`/recipe/${choice.id}`);
-          }}><Icon name={icon} /> <span className={styles.twoLines}><span>רעיון</span><span>{label}</span></span></button>
-        ))}
-      </div>
 
       {loading ? (
         <Skeleton count={6} />

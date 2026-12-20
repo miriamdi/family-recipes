@@ -79,7 +79,7 @@
 
 .textLink { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; font-weight: 600; }
 
-.searchRow { display: flex; gap: 8px; align-items: center; margin-left: auto; max-width: 100%; }
+.searchRow { display: flex; gap: 8px; align-items: center; max-width: 100%; }
 .searchInput {
   padding: 8px 14px;
   border-radius: 999px;
@@ -87,17 +87,16 @@
   background: #fff;
   flex: 1;
   min-width: 0;
-  width: 260px;
+  width: 200px;
 }
 .searchInput:focus { outline: none; border-color: var(--accent); box-shadow: var(--focus); }
 .ghostButton { border-radius: 999px; padding: 7px 14px; }
 
+/* Random buttons: in the toolbar row on a computer, their own row of three on a phone */
 .randomRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  max-width: 660px;
-  margin: -4px auto 28px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 @media (max-width: 600px) {
@@ -123,20 +122,31 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 7px 16px;
   background: #fff;
   color: var(--accent);
   border: 1.5px solid var(--pink);
   border-radius: 999px;
   font-weight: 600;
-  font-size: 0.93rem;
+  font-size: 0.9rem;
   justify-content: center;
   text-align: center;
   line-height: 1.25;
+  padding: 6px 14px;
+  white-space: nowrap;
 }
+.longLabel { display: none; }
 @media (max-width: 600px) {
-  .randomRow { gap: 8px; }
+  .randomRow {
+    order: 10;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 2px;
+  }
+  .longLabel { display: inline; }
+  .shortLabel { display: none; }
   .randomButton {
+    white-space: normal;
     flex-direction: column;
     gap: 4px;
     padding: 10px 6px;
@@ -144,7 +154,10 @@
     font-size: 0.85rem;
   }
 }
-.twoLines { display: flex; flex-direction: column; align-items: center; }
+.twoLines { display: inline-flex; gap: 0.3em; }
+@media (max-width: 600px) {
+  .twoLines { flex-direction: column; align-items: center; gap: 0; }
+}
 .randomButton:hover { background: var(--pink-soft); border-color: var(--pink); }
 
 .recipesGrid {

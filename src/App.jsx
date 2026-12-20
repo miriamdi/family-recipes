@@ -186,9 +186,11 @@ function App({ children }) {
         </div>
       )}
 
-      <div className="top-bar">
-        <Link to="/stats" className="top-bar__link"><Icon name="chart" /> סטטיסטיקות</Link>
-        <AuthControls user={user} setUser={setUser} displayName={displayName} setDisplayName={setDisplayName} userLoading={userLoading} />
+      <div className="top-bar-wrap">
+        <div className="top-bar">
+          <Link to="/stats" className="top-bar__link"><Icon name="chart" /> סטטיסטיקות</Link>
+          <AuthControls user={user} setUser={setUser} displayName={displayName} setDisplayName={setDisplayName} userLoading={userLoading} />
+        </div>
       </div>
 
       {React.Children.map(children, child => {
