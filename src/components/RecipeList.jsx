@@ -290,9 +290,6 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
         {isAdminUser(user) && (
           <Link to="/inbox" style={{ fontSize: 14 }}>📥 מתכונים שנשלחו</Link>
         )}
-        {isAdminUser(user) && (
-          <Link to="/stats" style={{ fontSize: 14 }}>📊 סטטיסטיקות</Link>
-        )}
 
         <div className={styles.searchArea}>
           <div className={styles.searchRow}>

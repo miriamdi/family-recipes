@@ -1,4 +1,4 @@
--- 9. Site analytics (visits, hours, most-opened recipes, searches) for the admin's #/stats page.
+-- 9. Site analytics (visits, hours, most-opened recipes, searches) for the public #/stats page.
 -- Before running: replace admin@example.com below with the admin's email (lowercase).
 -- Run once in the Supabase SQL Editor. Safe to run again.
 --
@@ -6,7 +6,7 @@
 -- keeps for itself; no names, emails or IP addresses are stored. The admin's own visits are not
 -- counted (the website skips logging for the admin).
 -- The table is reached only through the two functions below: anyone can add a row with
--- log_site_event(), only the admin can read the totals with get_site_analytics().
+-- log_site_event(), and anyone can read the totals (never single rows) with get_site_analytics().
 
 BEGIN;
 
@@ -74,9 +74,6 @@ DECLARE
   today date;
   result jsonb;
 BEGIN
-  IF (auth.jwt() ->> 'email') IS DISTINCT FROM 'admin@example.com' THEN
-    RAISE EXCEPTION 'not admin (logged in as %)', coalesce(auth.jwt() ->> 'email', 'nobody') USING ERRCODE = '42501';
-  END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_timezone_names WHERE name = tz) THEN
     tz := 'UTC';
   END IF;
@@ -164,7 +161,7 @@ BEGIN
   RETURN result;
 END;
 $$;
-REVOKE ALL ON FUNCTION public.get_site_analytics(integer, text) FROM public, anon;
-GRANT EXECUTE ON FUNCTION public.get_site_analytics(integer, text) TO authenticated;
+REVOKE ALL ON FUNCTION public.get_site_analytics(integer, text) FROM public;
+GRANT EXECUTE ON FUNCTION public.get_site_analytics(integer, text) TO anon, authenticated;
 
 COMMIT;

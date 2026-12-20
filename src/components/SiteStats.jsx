@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
-import { isAdminUser } from '../lib/config';
 import { displayTitle } from '../lib/emojiUtils';
 import styles from './SiteStats.module.css';
 
-// Admin-only analytics (#/stats). Numbers come from get_site_analytics() in 09_analytics.sql
+// Site analytics (#/stats), open to everyone. Numbers come from get_site_analytics() in 09_analytics.sql
 // and reload every minute while the page is open, and whenever the tab comes back into view.
 
 const REFRESH_MS = 60 * 1000;
@@ -125,8 +124,7 @@ function RankList({ rows, empty }) {
   );
 }
 
-export default function SiteStats({ user, userLoading }) {
-  const isAdmin = isAdminUser(user);
+export default function SiteStats() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
@@ -134,7 +132,7 @@ export default function SiteStats({ user, userLoading }) {
   const [, setTick] = useState(0);
 
   const load = useCallback(async () => {
-    if (!supabase || !isAdmin) return;
+    if (!supabase) return;
     const { data: res, error: err } = await supabase.rpc('get_site_analytics', { p_days: days, p_tz: TZ });
     if (err) {
       setError(/could not find the function|PGRST202/i.test(`${err.code} ${err.message}`)
@@ -145,7 +143,7 @@ export default function SiteStats({ user, userLoading }) {
     setError('');
     setData(res);
     setUpdatedAt(new Date());
-  }, [days, isAdmin]);
+  }, [days]);
 
   useEffect(() => {
     const first = setTimeout(load, 0);
@@ -164,16 +162,6 @@ export default function SiteStats({ user, userLoading }) {
     const t = setInterval(() => setTick(x => x + 1), 15 * 1000);
     return () => clearInterval(t);
   }, []);
-
-  if (userLoading) return <div className={styles.page}><p className={styles.muted}>טוען…</p></div>;
-  if (!isAdmin) {
-    return (
-      <div className={styles.page}>
-        <p>הדף הזה זמין רק למנהל/ת האתר.</p>
-        <Link to="/">← חזרה למתכונים</Link>
-      </div>
-    );
-  }
 
   const t = data?.totals || {};
   const byDay = data?.by_day || [];

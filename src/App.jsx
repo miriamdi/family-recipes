@@ -4,7 +4,7 @@ import RecipeDetail from './components/RecipeDetail';
 import './App.css';
 import { supabase, useSupabase } from './lib/supabaseClient';
 import { getOrCreateProfile } from './lib/profile';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { logPageView } from './lib/analytics';
 
 const CREDIT_NAME = 'Miriam Dissen';
@@ -164,7 +164,8 @@ function App({ children }) {
         </div>
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', padding: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: 12 }}>
+        <Link to="/stats" style={{ fontSize: 14, whiteSpace: 'nowrap' }}>📊 סטטיסטיקות</Link>
         <AuthControls user={user} setUser={setUser} displayName={displayName} setDisplayName={setDisplayName} userLoading={userLoading} />
       </div>
 
