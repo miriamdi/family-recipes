@@ -284,14 +284,17 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
           <Link to="/inbox" style={{ fontSize: 14 }}>📥 מתכונים שנשלחו</Link>
         )}
 
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginLeft: 'auto' }}>
-          <input
-            placeholder="חיפוש"
-            value={searchQuery}
-            onChange={e => setSearchQuery(e.target.value)}
-            style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid var(--light-border)', minWidth: 220 }}
-          />
-          <button onClick={() => { setSearchQuery(''); setActiveCategory(''); setActiveTag(''); }} style={{ padding: '6px 10px' }}>נקה</button>
+        <div className={styles.searchArea}>
+          <div className={styles.searchRow}>
+            <input
+              placeholder="חיפוש"
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className={styles.searchInput}
+            />
+            <button onClick={() => { setSearchQuery(''); setActiveCategory(''); setActiveTag(''); }} style={{ padding: '6px 10px' }}>נקה</button>
+          </div>
+          <div className={styles.randomRow}>
           <button className={styles.randomButton} onClick={() => {
             const pool = (filteredRecipes && filteredRecipes.length) ? filteredRecipes : allRecipes;
             if (!pool || pool.length === 0) return;
@@ -306,6 +309,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
               navigate(`/recipe/${choice.id}`);
             }}>{label}</button>
           ))}
+          </div>
         </div>
 
         <div className={styles.sortContainer}>
