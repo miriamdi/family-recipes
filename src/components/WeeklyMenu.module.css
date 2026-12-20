@@ -4,8 +4,27 @@
   border-radius: var(--radius);
   box-shadow: var(--card-shadow);
   padding: 14px 16px;
-  margin-bottom: 24px;
+  margin-bottom: 0;
   text-align: right;
+}
+
+.openButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--light-border);
+  background: var(--surface);
+  color: var(--heading-color);
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.openButton:hover {
+  border-color: var(--accent);
 }
 
 .header {

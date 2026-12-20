@@ -285,8 +285,6 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
   return (
     <div className={styles.recipeList}>
 
-      <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} />
-
       <div className={styles.listControls}>
         {userLoading ? (
           <div style={{ textAlign: 'center', margin: '2em 0', fontSize: '1.2em' }}>טוען נתוני התחברות...</div>
@@ -339,6 +337,10 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
               navigate(`/recipe/${choice.id}`);
             }}><Icon name={icon} /> <span className={styles.twoLines}><span>רעיון</span><span className={styles.longLabel}>{label}</span><span className={styles.shortLabel}>{short}</span></span></button>
           ))}
+        </div>
+
+        <div className={styles.menuRow}>
+          <WeeklyMenu recipes={allRecipes} recipesLoading={loading} user={user} />
         </div>
 
         <div className={styles.sortContainer}>

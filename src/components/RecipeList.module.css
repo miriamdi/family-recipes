@@ -69,6 +69,10 @@
   .searchInput { width: auto; }
 }
 
+/* The weekly menu gets a full row of its own, below the random buttons. */
+.menuRow { flex: 0 0 100%; }
+.menuRow:empty { display: none; }
+
 .sortContainer { display: flex; align-items: center; gap: 8px; }
 .sortLabel { color: var(--muted); font-size: 0.92rem; }
 .sortSelect {

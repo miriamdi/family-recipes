@@ -11,7 +11,6 @@ import styles from './WeeklyMenu.module.css';
 import Icon from './Icon';
 import { logMenuRedraw, logMenuSwap } from '../lib/analytics';
 
-const HIDE_STORAGE = 'weeklyMenu.hidden';
 const DEVICE_STORAGE = 'weeklyMenu.deviceId';
 
 // Family-link visitors (not logged in) get a menu per device, identified by a random id kept here.
@@ -45,9 +44,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
   const [error, setError] = useState('');
   const [editing, setEditing] = useState('');      // slot key whose recipe picker is open
   const [adding, setAdding] = useState('');        // slot key whose "add a dish" picker is open
-  const [hidden, setHidden] = useState(() => {
-    try { return localStorage.getItem(HIDE_STORAGE) === '1'; } catch { return false; }
-  });
+  const [hidden, setHidden] = useState(true);      // closed until the user opens it
 
   const byId = useMemo(() => {
     const m = {};
@@ -56,7 +53,8 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
   }, [recipes]);
 
   useEffect(() => {
-    if (!allowed || recipesLoading) return;
+    // Load (and for a new week, create) the menu only once someone opens it.
+    if (!allowed || recipesLoading || hidden) return;
     let cancelled = false;
     (async () => {
       const { data, error: err } = await supabase.rpc('get_weekly_menu', {
@@ -77,16 +75,23 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
     return () => { cancelled = true; };
     // recipes come from the same load as recipesLoading; reload only when that finishes or the user changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allowed, recipesLoading, weekStart, user?.id]);
+  }, [allowed, recipesLoading, hidden, weekStart, user?.id]);
 
   if (!allowed) return null;
+  if (hidden) {
+    return (
+      <button type="button" className={styles.openButton} onClick={toggleHidden}>
+        <Icon name="calendar" /> התפריט השבועי שלי
+      </button>
+    );
+  }
   if (error) {
     // Only the admin needs to know why the menu is missing (usually: 08_weekly_menu.sql was not run yet).
     return isAdminUser(user)
       ? <div className={styles.adminNote}>התפריט השבועי לא נטען: {error}. האם הורץ הקובץ supabase/setup/08_weekly_menu.sql?</div>
       : null;
   }
-  if (!menu) return null;
+  if (!menu) return <section className={styles.weeklyMenu}>טוען את התפריט…</section>;
 
   const save = async (changes, replace = false) => {
     const previous = menu;
@@ -116,11 +121,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
     if (data) setMenu(data);
   };
 
-  const toggleHidden = () => {
-    const next = !hidden;
-    setHidden(next);
-    try { localStorage.setItem(HIDE_STORAGE, next ? '1' : '0'); } catch { /* ignore */ }
-  };
+  const toggleHidden = () => setHidden(h => !h);
 
   const newMenu = () => {
     if (!window.confirm('להגריל תפריט חדש לכל השבוע? התפריט הנוכחי שלך יוחלף.')) return;
@@ -214,7 +215,7 @@ export default function WeeklyMenu({ recipes, recipesLoading, user }) {
         <h2 className={styles.title}><Icon name="calendar" /> התפריט השבועי שלי <span className={styles.dates}>{shortDate(dayDate(weekStart, 0))}–{shortDate(end)}</span></h2>
         <div className={styles.headerActions}>
           {!hidden && <button type="button" onClick={newMenu}><Icon name="dice" /> תפריט חדש</button>}
-          <button type="button" onClick={toggleHidden}>{hidden ? 'להציג' : 'להסתיר'}</button>
+          <button type="button" onClick={toggleHidden}>להסתיר</button>
         </div>
       </div>
 
