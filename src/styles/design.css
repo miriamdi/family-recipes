@@ -17,7 +17,10 @@
   --brand: var(--accent);
   --add-color: var(--accent);    /* main action buttons */
   --add-color-rgb: var(--accent-rgb);
-  --random-pink: var(--accent);
+  --pink: #d16a8a;              /* soft rose: decorative lines */
+  --pink-rgb: 209,106,138;
+  --pink-soft: #fbeef2;
+  --random-pink: var(--pink);
   --danger: #8f2a22;
   --danger-rgb: 143,42,34;
   --like: #b5524a;               /* a liked heart */

@@ -28,7 +28,7 @@
   color: var(--heading-color);
   margin: 8px 0 14px;
   padding-bottom: 8px;
-  border-bottom: 1px solid var(--light-border);
+  border-bottom: 2px solid rgba(var(--pink-rgb), 0.55);
 }
 
 .listControls {
@@ -104,7 +104,7 @@
   padding: 7px 16px;
   background: #fff;
   color: var(--accent);
-  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border: 1.5px solid var(--pink);
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.93rem;
@@ -122,7 +122,7 @@
     font-size: 0.85rem;
   }
 }
-.randomButton:hover { background: var(--accent-soft); border-color: var(--accent); }
+.randomButton:hover { background: var(--pink-soft); border-color: var(--pink); }
 
 .recipesGrid {
   display: grid;

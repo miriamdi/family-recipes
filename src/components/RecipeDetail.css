@@ -130,7 +130,7 @@
 .ingredients-section h2,
 .instructions-section h2 {
   color: var(--heading-color);
-  border-bottom: 3px solid var(--subheading-color);
+  border-bottom: 3px solid var(--pink);
   padding-bottom: 10px;
   margin-bottom: 20px;
 }
