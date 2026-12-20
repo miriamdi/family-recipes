@@ -113,7 +113,7 @@ function AuthControls({ user, setUser, displayName, setDisplayName, userLoading 
           <button className="header-pill" onClick={logout}>התנתקות</button>
         </>
       ) : (
-        <button className="header-pill" onClick={login}>התחברות<span className="hide-on-phone">&nbsp;באמצעות אימייל</span></button>
+        <button className="header-pill" onClick={login}>התחברות<span className="hide-on-phone">באמצעות אימייל</span></button>
       )}
     </div>
   );
@@ -196,13 +196,13 @@ function App({ children }) {
         <div className="top-bar">
           <Link to="/stats" className="header-pill"><Icon name="chart" /> סטטיסטיקות</Link>
           {pathname !== '/' && (
-            <Link to="/" className="site-header__mini"><Icon name="croissant" /> <span>{hebrew.title}</span></Link>
+            <Link to="/" className="site-header__mini"><Icon name="potHeart" /> <span>{hebrew.title}</span></Link>
           )}
           <AuthControls user={user} setUser={setUser} displayName={displayName} setDisplayName={setDisplayName} userLoading={userLoading} />
         </div>
         {pathname === '/' && (
           <div className="site-header__brand">
-            <span className="site-header__badge" aria-hidden="true"><Icon name="croissant" /></span>
+            <span className="site-header__badge" aria-hidden="true"><Icon name="potHeart" /></span>
             <h1 className="site-header__title">{hebrew.title}</h1>
             <p className="site-header__subtitle">{hebrew.subtitle}</p>
           </div>
