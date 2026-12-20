@@ -326,7 +326,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             if (pool.length === 0) return;
             const choice = pool[Math.floor(Math.random() * pool.length)];
             navigate(`/recipe/${choice.id}`);
-          }}><Icon name={icon} /> <span className={styles.twoLines}><span>רעיון</span><span>{label}</span></span></button>
+          }}><Icon name={icon} className={styles.mealIcon} /> <span className={styles.twoLines}><span>רעיון</span><span>{label}</span></span></button>
         ))}
       </div>
 

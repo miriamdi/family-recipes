@@ -123,6 +123,7 @@
   }
 }
 .twoLines { display: flex; flex-direction: column; align-items: center; }
+.mealIcon { color: #e07b24; }
 .randomButton:hover { background: var(--pink-soft); border-color: var(--pink); }
 
 .recipesGrid {
