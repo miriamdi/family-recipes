@@ -45,3 +45,6 @@
 .site-credit a:hover { color: var(--accent); }
 .site-credit__heart { color: var(--like); }
 .site-credit__note { margin-top: 6px; font-size: 13px; }
+@media (max-width: 600px) {
+  .site-credit__line { display: block; }
+}
