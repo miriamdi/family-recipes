@@ -13,7 +13,7 @@ React + Vite, data in Supabase, hosted on GitHub Pages.
 - **Email alerts** to the admin (optional): on every new submission, and when someone not on the family list asks to log in
 - **Weekly menu**: lunch and dinner for each day, plus a dessert and a bread, picked from the recipes
 - **Stats page**: visits, popular recipes and searches
-- **My account** (click your name at the top): change your display name, and see the recipes you added or edited and the photos you uploaded
+- **My account** (the 👤 button at the top left): change your display name, see the recipes you added or edited and the photos you uploaded, and log out
 
 ## Who can do what
 

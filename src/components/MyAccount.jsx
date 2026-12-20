@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { displayTitle } from '../lib/emojiUtils';
-import BackLink from './BackLink';
 import Icon from './Icon';
 import styles from './MyAccount.module.css';
 
@@ -85,6 +84,12 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
     return () => { cancelled = true; };
   }, [user?.id]);
 
+  const navigate = useNavigate();
+  const logout = async () => {
+    await supabase.auth.signOut();
+    navigate('/');
+  };
+
   const saveName = async (e) => {
     e.preventDefault();
     const clean = name.trim();
@@ -109,7 +114,6 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
   if (!user) {
     return (
       <div className={styles.page}>
-        <BackLink />
         <h1 className={styles.title}>החשבון שלי</h1>
         <p className={styles.empty}>צריך להתחבר כדי לראות את החשבון. לחצו על "התחברות" למעלה.</p>
       </div>
@@ -118,8 +122,10 @@ export default function MyAccount({ user, displayName, setDisplayName, userLoadi
 
   return (
     <div className={styles.page}>
-      <BackLink />
-      <h1 className={styles.title}>החשבון שלי</h1>
+      <div className={styles.titleRow}>
+        <h1 className={styles.title}><span aria-hidden="true">👤</span> {displayName || 'החשבון שלי'}</h1>
+        <button type="button" className="pill-button pill-button--plain" onClick={logout}>התנתקות</button>
+      </div>
 
       <section className={styles.card}>
         <h2 className={styles.cardTitle}><Icon name="pencil" /> השם שלי באתר</h2>

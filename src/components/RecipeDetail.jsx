@@ -6,7 +6,6 @@ import './RecipeDetail.css';
 import { supabase, useSupabase } from '../lib/supabaseClient';
 import { processImageForUpload } from '../lib/imageUtils';
 import { splitTitleEmoji } from '../lib/emojiUtils';
-import BackLink from './BackLink';
 import Icon from './Icon';
 import { logCooked, logShare, whatsappShareUrl, fetchRecipeViews } from '../lib/analytics';
 import { formatAmountToFraction, parseAmountToDecimal, formatMinutesHebrew, splitNumberParts, agreeWithAmount, convertScaledUnit, roundAmount, isApproximate, servingsFromRow } from '../lib/formatUtils';
@@ -613,7 +612,6 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   return (
     <div className="recipe-detail">
       <div style={{ display: 'flex', justifyContent: 'flex-start', marginBottom: 8 }}>
-        <BackLink />
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
         {user && (isOwner || isAdminUser(user)) && (

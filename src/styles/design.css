@@ -227,33 +227,6 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
 :where(button):disabled { opacity: 0.6; cursor: default; }
 :where(input, select, textarea) { font: inherit; color: var(--text); }
 
-/* "Back to the recipes" on every inner page (components/BackLink.jsx) */
-.back-link {
-  display: inline-flex;
-  align-self: flex-start;  /* keep its own width inside flex columns (send page) */
-  width: fit-content;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 16px 7px 14px;
-  margin-bottom: 18px;
-  border-radius: 999px;
-  border: 1px solid var(--light-border);
-  background: #fff;
-  color: var(--accent);
-  font-family: var(--font-body);
-  font-weight: 600;
-  font-size: 0.95rem;
-  line-height: 1.2;
-  box-shadow: 0 1px 2px rgba(60,40,20,0.05);
-  transition: background-color 0.15s, border-color 0.15s;
-}
-.back-link:hover {
-  text-decoration: none;
-  background: var(--accent-soft);
-  border-color: rgba(var(--accent-rgb), 0.35);
-}
-.back-link svg { transition: transform 0.15s; }
-.back-link:hover svg { transform: translateX(3px); }
 
 /* Site header: one soft banner (pale pink -> cream -> pale turquoise).
    Home page: buttons in the corners, croissant badge, title and subtitle.
@@ -268,13 +241,19 @@ a:hover { text-decoration: underline; text-underline-offset: 3px; }
   box-shadow: var(--card-shadow);
 }
 .top-bar {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;   /* right | middle | left (RTL) */
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
   font-size: 0.92rem;
 }
+.top-bar__start { justify-self: start; }   /* right side in RTL */
+.top-bar__middle { justify-self: center; }
+.top-bar__end { justify-self: end; }       /* left side in RTL */
+.header-pill span[aria-hidden="true"] { font-size: 1.05em; line-height: 1; }
+.header-user-pill { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.header-back svg { transition: transform 0.15s; }
+.header-back:hover svg { transform: translateX(3px); }
 .header-pill {
   display: inline-flex;
   align-items: center;

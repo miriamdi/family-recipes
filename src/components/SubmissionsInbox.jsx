@@ -4,7 +4,6 @@ import { supabase } from '../lib/supabaseClient';
 import AddRecipe from './AddRecipe';
 import './QuickSubmit.css';
 import { isAdminUser } from '../lib/config';
-import BackLink from './BackLink';
 
 const BUCKET = 'recipe-submissions';
 
@@ -153,14 +152,13 @@ export default function SubmissionsInbox({ user, displayName, userLoading }) {
   };
 
   if (userLoading) return <div className="inbox">טוען...</div>;
-  if (!isAdmin) return <div className="inbox"><BackLink /><p>הדף הזה זמין רק למנהלת האתר.</p></div>;
+  if (!isAdmin) return <div className="inbox"><p>הדף הזה זמין רק למנהלת האתר.</p></div>;
 
   const visible = items.filter(s => showDone || s.status !== 'done');
   const newCount = items.filter(s => s.status !== 'done').length;
 
   return (
     <div className="inbox">
-      <BackLink />
       <h1>מתכונים שנשלחו ({newCount} חדשים)</h1>
       {sendLink ? (
         <p>

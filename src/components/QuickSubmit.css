@@ -165,7 +165,6 @@
 .qs-done .qs-send {
   width: 100%;
 }
-.qs-done .qs-back { align-self: center; }
 
 .qs-home {
   align-self: flex-start;
@@ -183,10 +182,6 @@
   background: var(--light-border);
 }
 
-.qs-back {
-  margin-top: 16px;
-}
-.qs-back .back-link { margin-bottom: 0; }
 
 /* Inbox (admin) */
 .inbox {

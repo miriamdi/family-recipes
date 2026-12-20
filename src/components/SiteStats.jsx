@@ -4,7 +4,6 @@ import { supabase } from '../lib/supabaseClient';
 import { displayTitle } from '../lib/emojiUtils';
 import { formatMinutesHebrew } from '../lib/formatUtils';
 import styles from './SiteStats.module.css';
-import BackLink from './BackLink';
 import Icon from './Icon';
 
 // Site analytics (#/stats), open to everyone. Numbers come from get_site_analytics() in 09_analytics.sql
@@ -279,7 +278,6 @@ export default function SiteStats() {
 
   return (
     <div className={styles.page}>
-      <BackLink />
       <h1 className={styles.title}>סטטיסטיקות האתר</h1>
 
       <div className={styles.controls}>

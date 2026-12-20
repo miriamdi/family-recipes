@@ -37,7 +37,7 @@ async function requestAccess(email) {
   }
 }
 
-function AuthControls({ user, setUser, displayName, setDisplayName, userLoading }) {
+function AuthControls({ user, displayName }) {
   const login = async () => {
     if (!useSupabase || !supabase) {
       // Supabase not configured: don't throw or show a blocking alert during CI/build.
@@ -80,25 +80,17 @@ function AuthControls({ user, setUser, displayName, setDisplayName, userLoading 
     }
   };
 
-  const logout = async () => {
-    await supabase.auth.signOut();
-    setUser(null);
-  };
-
 
   return (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-      {user ? (
-        <>
-          <Link to="/me" className="header-pill" title="החשבון שלי: שם, המתכונים והתמונות שלי">
-            <Icon name="chefHat" />{displayName || 'החשבון שלי'}
-          </Link>
-          <button className="header-pill" onClick={logout}>התנתקות</button>
-        </>
-      ) : (
-        <button className="header-pill" onClick={login}>התחברות<span className="hide-on-phone">באמצעות אימייל</span></button>
-      )}
-    </div>
+    user ? (
+      <Link to="/me" className="header-pill header-user-pill" title="החשבון שלי: השם, המתכונים, התמונות והתנתקות">
+        <span aria-hidden="true">👤</span>{displayName || 'החשבון שלי'}
+      </Link>
+    ) : (
+      <button className="header-pill" onClick={login}>
+        <span aria-hidden="true">👤</span>התחברות<span className="hide-on-phone">באמצעות אימייל</span>
+      </button>
+    )
   );
 }
 
@@ -199,12 +191,21 @@ function App({ children }) {
 
       {/* Soft banner: the title on the home page, a slim strip with a home link on the other pages */}
       <header className={`site-header${pathname === '/' ? ' site-header--home' : ''}`}>
+        {/* Right: stats on the home page, "back to the recipes" elsewhere. Middle: the logo. Left: login / my account. */}
         <div className="top-bar">
-          <Link to="/stats" className="header-pill"><Icon name="chart" /> סטטיסטיקות</Link>
-          {pathname !== '/' && (
-            <Link to="/" className="site-header__mini"><img src={LOGO_URL} alt="" /> <span>{hebrew.title}</span></Link>
-          )}
+          <div className="top-bar__start">
+            {pathname === '/'
+              ? <Link to="/stats" className="header-pill"><Icon name="chart" /> סטטיסטיקות</Link>
+              : <Link to="/" className="header-pill header-back"><Icon name="arrowBack" /> חזרה למתכונים</Link>}
+          </div>
+          <div className="top-bar__middle">
+            {pathname !== '/' && (
+              <Link to="/" className="site-header__mini"><img src={LOGO_URL} alt="" /> <span>{hebrew.title}</span></Link>
+            )}
+          </div>
+          <div className="top-bar__end">
           <AuthControls user={user} setUser={setUser} displayName={displayName} setDisplayName={setDisplayName} userLoading={userLoading} />
+          </div>
         </div>
         {pathname === '/' && (
           <div className="site-header__brand">

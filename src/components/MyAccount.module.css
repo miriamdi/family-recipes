@@ -12,6 +12,16 @@
   margin: 8px 0 16px;
 }
 
+.titleRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.titleRow .title { margin: 4px 0; }
+
 .card {
   background: var(--surface);
   border: 1px solid var(--light-border);
