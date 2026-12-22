@@ -579,134 +579,32 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
 
         setSubmitting(true);
         if (!editMode) {
-          // Use edge function for validation and insert
-          const RECIPE_SUBMIT_API = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/recipe-submit`;
-          console.log('Calling recipe submit API:', RECIPE_SUBMIT_API);
-
-          let res;
-          try {
-            // Prefer Supabase client invoke (includes auth) when available
-            if (supabase && supabase.functions && typeof supabase.functions.invoke === 'function') {
-              console.log('Invoking Supabase function recipe-submit via client');
-              res = await supabase.functions.invoke('recipe-submit', {
-                body: JSON.stringify({ ...payload, user_id: authUser.id })
-              });
-              // `res` will be a Response-like object from supabase-js; normalize below
-            } else {
-              res = await fetch(RECIPE_SUBMIT_API, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...payload, user_id: authUser.id })
-              });
+          // Save straight to the database (the RLS insert policy allows approved family members).
+          // The recipe-submit edge function is no longer used: when Supabase's function service hangs,
+          // the button stayed on "שולח…" forever.
+          const clientPayload = { ...payload, user_id: authUser.id };
+          // Insert; if the DB lacks optional *_text columns, retry without them.
+          const tryInsert = async (p) => await supabase.from('recipes').insert(p).select().single();
+          let { data: inserted, error: insertErr } = await tryInsert(clientPayload);
+          if (insertErr) {
+            const lower = (insertErr?.message || '').toLowerCase();
+            const maybeMissing = ['cook_time_text', 'prep_time_text', 'servings_text'].filter(c => lower.includes(c));
+            if (maybeMissing.length) {
+              maybeMissing.forEach(c => delete clientPayload[c]);
+              ({ data: inserted, error: insertErr } = await tryInsert(clientPayload));
             }
-            console.log('recipe-submit response status:', res?.status);
-          } catch (fetchErr) {
-            console.error('Fetch error when calling recipe-submit:', fetchErr);
-            const msg = fetchErr && fetchErr.message ? fetchErr.message : String(fetchErr);
-            if (msg.includes('Failed to fetch')) {
-              setError('שגיאת רשת או CORS בעת שליחת המתכון (Failed to fetch)');
-            } else {
-              setError('שגיאת רשת בעת שליחת המתכון: ' + msg);
-            }
+          }
+          if (insertErr || !inserted?.id) {
+            console.error('Recipe insert failed', insertErr);
+            const msg = insertErr?.message || '';
+            setError(msg.includes('Failed to fetch')
+              ? 'שגיאת רשת בעת שליחת המתכון (Failed to fetch)'
+              : 'שגיאה בשמירת המתכון' + (msg ? ': ' + msg : ''));
             setSubmitting(false);
             return;
           }
 
-          // Normalize supabase-js invoke return which wraps response data in { data, error }
-          let inserted = null;
-          if (res && typeof res.json === 'function') {
-            // fetch Response
-            if (!res.ok) {
-              let bodyText = '';
-              try { bodyText = await res.text(); } catch (e) { bodyText = '[unable to read response body]'; }
-              console.error('recipe-submit returned non-OK:', { status: res.status, body: bodyText });
-              if (res.status === 401 || res.status === 403) {
-                setError('שגיאת הרשאה (401/403) בעת שמירה — ודאו שאתם מחוברים ומורשים.');
-              } else if (res.status === 404) {
-                setError('הפונקציה לא נמצאה (404) — ודאו שהפונקציה פרוסה ו-URL נכון.');
-              } else {
-                try { const j = JSON.parse(bodyText || '{}'); setError(j.error || `שגיאה בשרת שמירת המתכון (status ${res.status})`); } catch (e) { setError(`שגיאה בשרת שמירת המתכון (status ${res.status})`); }
-              }
-              setSubmitting(false);
-              return;
-            }
-            inserted = await res.json();
-          } else if (res && res.data) {
-            // supabase-js function invoke returns { data, error }
-            if (res.error) {
-              console.error('recipe-submit returned error:', res.error);
-              setError(res.error.message || 'שגיאה בשמירת המתכון');
-              setSubmitting(false);
-              return;
-            }
-            inserted = res.data;
-          }
-
-          // Older deployments of the recipe-submit function don't store tags: save them directly.
-          if (inserted?.id && payload.tags.length && !(Array.isArray(inserted.tags) && inserted.tags.length)) {
-            const { data: tagged, error: tagErr } = await supabase.from('recipes').update({ tags: payload.tags }).eq('id', inserted.id).select().single();
-            if (tagErr) console.warn('Saving tags after insert failed:', tagErr.message || tagErr);
-            else if (tagged) inserted = tagged;
-          }
-
-          // Ensure the UI-facing recipe preserves `servings_text` when provided by the form payload.
-          console.debug('recipe-submit inserted result:', inserted);
-          const uiRecipe = inserted ? { ...inserted, prepTime: inserted.prep_time, cookTime: inserted.cook_time, servings_text: payload.servings_text ?? inserted.servings_text ?? null } : null;
-          if (!uiRecipe || !uiRecipe.id) {
-            // If there was no explicit error but no row returned, attempt a direct insert via Supabase client as a fallback
-            console.warn('Insert succeeded with no row returned from recipe-submit; attempting direct client insert');
-            try {
-              if (supabase) {
-                // Attach user info to payload for DB insert
-                const clientPayload = { ...payload, user_id: authUser.id };
-                // Try insert; if DB lacks optional *_text columns, retry without them
-                const tryInsert = async (p) => await supabase.from('recipes').insert(p).select().single();
-                let { data: clientInserted, error: clientErr } = await tryInsert(clientPayload);
-                if (clientErr) {
-                  console.warn('Client insert error, checking for missing *_text columns:', clientErr.message || clientErr);
-                  const lower = (clientErr?.message || '').toLowerCase();
-                  const maybeMissing = ['cook_time_text', 'prep_time_text', 'servings_text'].filter(c => lower.includes(c));
-                  if (maybeMissing.length) {
-                    maybeMissing.forEach(c => delete clientPayload[c]);
-                    const { data: clientInserted2, error: clientErr2 } = await tryInsert(clientPayload);
-                    clientInserted = clientInserted2;
-                    clientErr = clientErr2;
-                  }
-                }
-
-                if (clientErr || !clientInserted || !clientInserted.id) {
-                  console.error('Direct client insert failed', clientErr);
-                  setError('שגיאה: הוספת המתכון נכשלה — יש לבדוק את לוג השרת.');
-                  // still trigger a refetch in parent to be safe
-                  onRecipeAdded && onRecipeAdded(null, { refetch: true });
-                  setSubmitting(false);
-                  return;
-                }
-
-                const uiFromClient = { ...clientInserted, prepTime: clientInserted.prep_time, cookTime: clientInserted.cook_time, servings_text: clientInserted.servings_text ?? payload.servings_text };
-                setMessage(hebrew.successMessage);
-                setTimeout(() => {
-                  onRecipeAdded && onRecipeAdded(uiFromClient, { refetch: true });
-                  setShowForm(false);
-                  setMessage('');
-                  setSubmitting(false);
-                }, 800);
-                return;
-              } else {
-                console.error('Supabase client not available for fallback insert');
-                setError('שגיאה פנימית: לקוח Supabase לא זמין');
-                setSubmitting(false);
-                return;
-              }
-            } catch (cliErr) {
-              console.error('Fallback client insert exception', cliErr);
-              setError('שגיאה בהוספת המתכון (fallback): ' + (cliErr?.message || String(cliErr)));
-              onRecipeAdded && onRecipeAdded(null, { refetch: true });
-              setSubmitting(false);
-              return;
-            }
-          }
-
+          const uiRecipe = { ...inserted, prepTime: inserted.prep_time, cookTime: inserted.cook_time, servings_text: inserted.servings_text ?? payload.servings_text ?? null };
           setMessage(hebrew.successMessage);
           setTimeout(() => {
             onRecipeAdded && onRecipeAdded(uiRecipe, { refetch: true });
