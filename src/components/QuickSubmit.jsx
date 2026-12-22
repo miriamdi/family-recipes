@@ -114,7 +114,7 @@ export default function QuickSubmit({ displayName }) {
         <input id="qs-title" className="qs-input" value={title} onChange={e => setTitle(e.target.value)} placeholder="למשל: פאי לימון" />
 
         <label className="qs-label" htmlFor="qs-body">המתכון</label>
-        <textarea id="qs-body" className="qs-input qs-textarea" value={body} onChange={e => setBody(e.target.value)} placeholder="מצרכים, אופן הכנה, טיפים... בכל צורה שנוח" rows={8} />
+        <textarea id="qs-body" className="qs-input qs-textarea" value={body} onChange={e => setBody(e.target.value)} placeholder={'מצרכים, אופן הכנה, טיפים שלך\nו/או קישור למתכון'} rows={8} />
 
         <div className="qs-label">תמונות <span className="qs-optional">(של המתכון הכתוב או של המנה)</span></div>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={e => addPhotos(e.target.files)} />
