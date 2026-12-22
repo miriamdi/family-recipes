@@ -580,8 +580,6 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
         setSubmitting(true);
         if (!editMode) {
           // Save straight to the database (the RLS insert policy allows approved family members).
-          // The recipe-submit edge function is no longer used: when Supabase's function service hangs,
-          // the button stayed on "שולח…" forever.
           const clientPayload = { ...payload, user_id: authUser.id };
           // Insert; if the DB lacks optional *_text columns, retry without them.
           const tryInsert = async (p) => await supabase.from('recipes').insert(p).select().single();

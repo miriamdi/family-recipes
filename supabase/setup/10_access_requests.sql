@@ -1,6 +1,6 @@
 -- 10. OPTIONAL: email the admin when someone not on the family list tries to log in.
 -- Before running: replace admin@example.com below with the admin's email (lowercase).
--- Needs 05 (private.settings) and the Resend key from step 8 (same key as 07).
+-- Needs 05 (private.settings) and the Resend key from step 7 (same key as 07).
 
 -- When an email is not in approved_emails, the site asks for the person's name and calls
 -- request_access(). The admin gets an email with the name, the address and the SQL line to approve it.

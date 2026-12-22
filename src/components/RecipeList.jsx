@@ -163,25 +163,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
     try {
       const likedKey = 'liked_' + id;
       const currentlyLiked = !!localStorage.getItem(likedKey);
-      const REACTIONS_API = import.meta.env.VITE_REACTIONS_API_URL;
-
-      // 1) If there's an edge function configured, use it (secure)
-      if (REACTIONS_API) {
-        const action = currentlyLiked ? 'unlike' : 'like';
-        const res = await fetch(REACTIONS_API, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ recipe_id: id, action })
-        });
-        if (res.ok) {
-          const j = await res.json();
-          if (currentlyLiked) localStorage.removeItem(likedKey); else localStorage.setItem(likedKey, '1');
-          setReactions(prev => ({ ...prev, [id]: { likes: j.likes || 0, liked: !currentlyLiked } }));
-          return;
-        }
-      }
-
-      // 2) If Supabase client is available, use it
+      // 1) If Supabase client is available, use it
       if (useSupabase && supabase) {
         const { data: row, error: rowErr } = await supabase.from('reactions').select('*').eq('recipe_id', id).maybeSingle();
         if (rowErr && rowErr.code !== 'PGRST116') { /* ignore not found */ }
@@ -195,7 +177,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
         return;
       }
 
-      // 3) Fallback to localStorage-only behavior
+      // 2) Fallback to localStorage-only behavior
       const cur = JSON.parse(localStorage.getItem('recipeReactions') || '{}');
       const entry = cur[id] || { likes: 0 };
       if (entry.liked) {
