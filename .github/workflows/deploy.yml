@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [ "main" ]
+  # Makes the share pages (WhatsApp preview with the photo) of recipes and photos added since the last publish
+  schedule:
+    - cron: "13,43 * * * *"
   workflow_dispatch:
 
 permissions:

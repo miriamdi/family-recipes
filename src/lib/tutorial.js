@@ -8,6 +8,9 @@
 //   anything else                        -> a paragraph
 import { supabase } from './supabaseClient';
 import { compressImage } from './imageUtils';
+import { parseVideoUrl, parseMedia, splitSteps } from './media';
+
+export { parseVideoUrl, parseMedia, splitSteps };
 
 export const TUTORIAL_CATEGORY = 'מדריכים';
 export const TUTORIAL_EMOJI = '📖';
@@ -16,50 +19,6 @@ export const isTutorialCategory = (category) => String(category || '').trim() ==
 const BUCKET = 'recipes-images';
 export const MAX_VIDEO_MB = 50; // the most Supabase's free plan accepts per file
 const VIDEO_TYPES = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
-
-// { type: 'youtube', id } | { type: 'file' } | null when the text is not just a video address
-export function parseVideoUrl(text) {
-  const t = String(text || '').trim();
-  if (!/^https?:\/\/\S+$/i.test(t)) return null;
-  let url;
-  try { url = new URL(t); } catch { return null; }
-  const host = url.hostname.replace(/^(?:www|m|music)\./, '');
-  let id = null;
-  if (host === 'youtu.be') id = url.pathname.split('/')[1];
-  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
-    id = url.searchParams.get('v') || (url.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1];
-  }
-  if (id && /^[\w-]{11}$/.test(id)) return { type: 'youtube', id };
-  if (/\.(?:mp4|m4v|webm|mov)$/i.test(url.pathname)) return { type: 'file' };
-  return null;
-}
-
-// Like parseVideoUrl, and also { type: 'image' } for the address of an image.
-export function parseMedia(text) {
-  const video = parseVideoUrl(text);
-  if (video) return video;
-  const t = String(text || '').trim();
-  if (!/^https?:\/\/\S+$/i.test(t)) return null;
-  try {
-    return /\.(?:jpe?g|png|webp|gif|avif)$/i.test(new URL(t).pathname) ? { type: 'image' } : null;
-  } catch { return null; }
-}
-
-// Split saved steps:
-//   media - every image/video address      lines - the text lines only
-//   lead  - images/videos before any text   body  - everything after them, in order
-export function splitSteps(steps) {
-  const all = Array.isArray(steps) ? steps : (steps ? String(steps).split('\n') : []);
-  const isMedia = (s) => parseMedia(s) !== null;
-  const firstText = all.findIndex(s => !isMedia(s));
-  const leadCount = firstText === -1 ? all.length : firstText;
-  return {
-    media: all.filter(isMedia).map(s => s.trim()),
-    lines: all.filter(s => !isMedia(s)),
-    lead: all.slice(0, leadCount).map(s => s.trim()),
-    body: all.slice(leadCount)
-  };
-}
 
 // While a file is uploading, a line like this holds its place in the text of the form.
 const UPLOADING = 'uploading:';

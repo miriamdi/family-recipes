@@ -13,7 +13,8 @@ import WeeklyMenu from './WeeklyMenu';
 import { poolFor } from '../lib/meals';
 import { logSearch, fetchRecipeViews } from '../lib/analytics';
 import Icon from './Icon';
-import { isTutorialCategory, splitSteps, parseMedia } from '../lib/tutorial';
+import { isTutorialCategory, splitSteps } from '../lib/tutorial';
+import { withTextImages, previewImageOf } from '../lib/media';
 
 // One-color line icon before each category title
 const CATEGORY_ICON = {
@@ -94,8 +95,8 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
 
         // Images inside the text of a guide count too: for the card preview and for "recommended" (photos first)
         (dbRecipes || []).forEach(r => {
-          const inText = splitSteps(r.steps).media.filter(url => parseMedia(url).type === 'image');
-          if (inText.length) imagesMap[r.id] = [...(imagesMap[r.id] || []), ...inText.map(url => ({ image_url: url }))];
+          const images = withTextImages(imagesMap[r.id], r.steps);
+          if (images.length) imagesMap[r.id] = images;
         });
 
         setRecipeImages(imagesMap);
@@ -203,15 +204,6 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
       console.error('Reaction error', err);
       // show unobtrusive feedback in dev; avoid leaking details in prod
     }
-  };
-
-  const getStableRandomImage = (images, recipeId) => {
-    // Use recipe ID as a seed for stable-ish random selection
-    // This way the same recipe always shows the same preview image on the same page load
-    if (!Array.isArray(images) || images.length === 0) return null;
-    const hash = recipeId.split('').reduce((h, c) => ((h << 5) - h) + c.charCodeAt(0), 0);
-    const index = Math.abs(hash) % images.length;
-    return images[index];
   };
 
 
@@ -378,7 +370,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
                     {(cat === 'אחרים' ? [ ...(groups['אחרים'] || []), ...otherCats.flatMap(c => groups[c] || []) ] : groups[cat] || []).map((recipe) => {
                       const r = reactions[recipe.id] || { likes: 0 };
                       const images = recipeImages[recipe.id] || [];
-                      const previewImage = images.length > 0 ? getStableRandomImage(images, recipe.id) : null;
+                      const previewImage = images.length > 0 ? previewImageOf(images, recipe.id) : null;
                       const titleEmoji = resolveTitleEmoji(recipe.title, recipe.image);
 
                       return (
@@ -429,7 +421,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             {sortedRecipes.map((recipe) => {
               const r = reactions[recipe.id] || { likes: 0 };
               const images = recipeImages[recipe.id] || [];
-              const previewImage = images.length > 0 ? getStableRandomImage(images, recipe.id) : null;
+              const previewImage = images.length > 0 ? previewImageOf(images, recipe.id) : null;
               const titleEmoji = resolveTitleEmoji(recipe.title, recipe.image);
 
               return (

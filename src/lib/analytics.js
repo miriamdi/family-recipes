@@ -80,8 +80,23 @@ export function fetchRecipeViews() {
   return viewsPromise;
 }
 
-export function whatsappShareUrl(recipeId, title) {
-  const link = `${window.location.origin}${import.meta.env.BASE_URL}#/recipe/${recipeId}?${SHARE_MARK}`;
+// Every recipe has a small page of its own, so WhatsApp can show its photo (see build/sharePages.js).
+// The page is made when the site is published, so a brand-new recipe doesn't have one yet.
+const sharePageUrl = (recipeId) => `${window.location.origin}${import.meta.env.BASE_URL}r/${recipeId}/`;
+
+export async function hasSharePage(recipeId) {
+  if (!import.meta.env.PROD || !UUID_RE.test(recipeId)) return false;
+  try {
+    return (await fetch(sharePageUrl(recipeId), { method: 'HEAD' })).ok;
+  } catch {
+    return false;
+  }
+}
+
+export function whatsappShareUrl(recipeId, title, useSharePage = false) {
+  const link = useSharePage
+    ? sharePageUrl(recipeId)
+    : `${window.location.origin}${import.meta.env.BASE_URL}#/recipe/${recipeId}?${SHARE_MARK}`;
   return `https://wa.me/?text=${encodeURIComponent(`${title}\n${link}`)}`;
 }
 

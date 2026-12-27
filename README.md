@@ -97,7 +97,7 @@ You can add more people the same way at any time, or in **Table Editor → appro
    | `VITE_SUPABASE_ANON_KEY` | **anon** key (never the service_role key) |
 
 2. **Settings → Pages → Source**: choose **GitHub Actions**.
-3. Start the first publish: open the **Actions** tab (on a fork, first click the green button that enables workflows), choose **Deploy to GitHub Pages** and click **Run workflow** (or push any change to `main`). After a few minutes the site is live at your address. From then on, every push to `main` republishes it automatically.
+3. Start the first publish: open the **Actions** tab (on a fork, first click the green button that enables workflows), choose **Deploy to GitHub Pages** and click **Run workflow** (or push any change to `main`). After a few minutes the site is live at your address. From then on, every push to `main` republishes it automatically. It also republishes every half hour, so that new recipes get a WhatsApp preview with their photo (GitHub stops this schedule after 60 days without any change to the repo; turn it back on in the **Actions** tab).
 
 ## 7. Optional extras
 

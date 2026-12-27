@@ -7,7 +7,7 @@ import { supabase, useSupabase } from '../lib/supabaseClient';
 import { processImageForUpload } from '../lib/imageUtils';
 import { splitTitleEmoji } from '../lib/emojiUtils';
 import Icon from './Icon';
-import { logCooked, logShare, whatsappShareUrl, fetchRecipeViews } from '../lib/analytics';
+import { logCooked, logShare, whatsappShareUrl, hasSharePage, fetchRecipeViews } from '../lib/analytics';
 import { formatAmountToFraction, parseAmountToDecimal, formatMinutesHebrew, splitNumberParts, agreeWithAmount, convertScaledUnit, roundAmount, isApproximate, servingsFromRow } from '../lib/formatUtils';
 import ImageUploader from './ImageUploader';
 import FamilyPhotoUpload from './FamilyPhotoUpload';
@@ -62,6 +62,12 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   useEffect(() => {
     let alive = true;
     fetchRecipeViews().then(v => { if (alive) setViews(v[recipeId] || 0); });
+    return () => { alive = false; };
+  }, [recipeId]);
+  const [sharePage, setSharePage] = useState(false); // is there a share page with this recipe's photo?
+  useEffect(() => {
+    let alive = true;
+    hasSharePage(recipeId).then(ok => { if (alive) setSharePage(ok); });
     return () => { alive = false; };
   }, [recipeId]);
   const [isEditing, setIsEditing] = useState(false);
@@ -668,7 +674,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         )}
         <a
           className="reaction-button"
-          href={whatsappShareUrl(recipe.id, titleName)}
+          href={whatsappShareUrl(recipe.id, titleName, sharePage)}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => logShare(recipe.id)}
