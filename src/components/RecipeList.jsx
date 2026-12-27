@@ -42,6 +42,7 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
     return () => { alive = false; };
   }, []);
   const [sortBy, setSortBy] = useState('recommended');
+  const [catMenuOpen, setCatMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('');
   const [activeTag, setActiveTag] = useState('');
@@ -267,6 +268,18 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
 
 
 
+  // Category order for the "by category" view; any other categories go into 'אחרים' at the end
+  const CATEGORY_ORDER = ['מאפים ולחמים', 'מנות פתיחה', 'סלטים', 'מרקים', 'עיקריות', 'תוספות', 'קינוחים', 'משקאות', 'מדריכים'];
+  const otherCats = Object.keys(groups).filter(c => !CATEGORY_ORDER.includes(c) && c !== 'אחרים').sort((a, b) => a.localeCompare(b));
+  const categoryOrder = CATEGORY_ORDER.filter(cat => groups[cat]);
+  if (groups['אחרים'] || otherCats.length) categoryOrder.push('אחרים');
+
+  const jumpToCategory = (cat) => {
+    setCatMenuOpen(false);
+    const el = document.getElementById(`cat-${cat}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div className={styles.recipeList}>
 
@@ -351,26 +364,9 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
         {sortBy === 'category' ? (
           <div>
             {(() => {
-              const ORDER = [
-                'מאפים ולחמים',
-                'מנות פתיחה',
-                'סלטים',
-                'מרקים',
-                'עיקריות',
-                'תוספות',
-                'קינוחים',
-                'משקאות', 
-                'מדריכים'
-
-              ];
-              // Render categories in the requested order; any other categories go into 'אחרים' after
-              const elements = [];
-              ORDER.forEach(cat => { if (groups[cat]) elements.push(cat); });
-              const otherCats = Object.keys(groups).filter(c => !ORDER.includes(c) && c !== 'אחרים').sort((a,b) => a.localeCompare(b));
-              if (groups['אחרים'] || otherCats.length) elements.push('אחרים');
-
+              const elements = categoryOrder;
               return elements.map(cat => (
-                <div key={cat} style={{ marginBottom: 24 }}>
+                <div key={cat} id={`cat-${cat}`} className={styles.categorySection} style={{ marginBottom: 24 }}>
                   <h2 className={styles.categoryTitle} style={{ cursor: 'pointer' }} onClick={() => setActiveCategory(cat === activeCategory ? '' : cat)}><Icon name={CATEGORY_ICON[cat] || 'sparkle'} className={styles.categoryIcon} /> {cat}</h2>
                   <div className={styles.recipesGrid}>
                     {(cat === 'אחרים' ? [ ...(groups['אחרים'] || []), ...otherCats.flatMap(c => groups[c] || []) ] : groups[cat] || []).map((recipe) => {
@@ -474,6 +470,30 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             })}
           </div>
         )}
+        </div>
+      )}
+
+      {/* Floating category menu, phones only (hidden on wide screens in CSS) */}
+      {sortBy === 'category' && categoryOrder.length > 1 && (
+        <div className={styles.catFloat}>
+          {catMenuOpen && <div className={styles.catBackdrop} onClick={() => setCatMenuOpen(false)} />}
+          {catMenuOpen && (
+            <div className={styles.catMenu} role="menu">
+              {categoryOrder.map(cat => (
+                <button key={cat} role="menuitem" className={styles.catMenuItem} onClick={() => jumpToCategory(cat)}>
+                  <Icon name={CATEGORY_ICON[cat] || 'sparkle'} className={styles.categoryIcon} /> {cat}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            className={styles.catFab}
+            onClick={() => setCatMenuOpen(o => !o)}
+            aria-expanded={catMenuOpen}
+            aria-label="קפיצה לקטגוריה"
+          >
+            <Icon name={catMenuOpen ? 'close' : 'utensils'} /> קטגוריות
+          </button>
         </div>
       )}
     </div>

@@ -220,3 +220,58 @@
 @media (max-width: 768px) {
   .recipesGrid { grid-template-columns: 1fr; }
 }
+
+/* Floating category menu (phones, "by category" sort) */
+.categorySection { scroll-margin-top: 12px; }
+.catFloat { display: none; }
+@media (max-width: 600px) {
+  .catFloat { display: block; }
+  .catBackdrop { position: fixed; inset: 0; z-index: 900; }
+  .catFab {
+    position: fixed;
+    left: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 901;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 14px rgba(var(--heading-rgb), 0.28);
+  }
+  .catMenu {
+    position: fixed;
+    left: 16px;
+    bottom: calc(68px + env(safe-area-inset-bottom));
+    z-index: 901;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 180px;
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 8px;
+    background: #fff;
+    border: 1.5px solid var(--pink);
+    border-radius: 18px;
+    box-shadow: 0 6px 20px rgba(var(--heading-rgb), 0.22);
+  }
+  .catMenuItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    border-radius: 12px;
+    color: var(--heading-color);
+    font-size: 1rem;
+    text-align: right;
+  }
+  .catMenuItem:active { background: var(--pink-soft); }
+}
