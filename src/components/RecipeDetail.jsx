@@ -15,9 +15,9 @@ import FamilyEditSuggestion from './FamilyEditSuggestion';
 import { getFamilyKey } from '../lib/familySubmit';
 import ImageGallery from './ImageGallery';
 import AddRecipe from './AddRecipe';
-import VideoPlayer from './VideoPlayer';
+import TutorialMedia from './TutorialMedia';
 import TutorialBody from './TutorialBody';
-import { isTutorialCategory, hasRealIngredients, splitSteps, removeVideoFiles } from '../lib/tutorial';
+import { isTutorialCategory, hasRealIngredients, splitSteps, parseMedia, removeMediaFiles } from '../lib/tutorial';
 import { isAdminUser } from '../lib/config';
 
 // List of units for which the amount should be omitted
@@ -268,7 +268,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
 
   const isOwner = Boolean(user && recipe.user_id && recipe.user_id === user.id);
   const isAdmin = isAdminUser(user);
-  const { videos, lines: stepLines } = splitSteps(recipe.steps);
+  const { media, lead: leadMedia, body: stepLines } = splitSteps(recipe.steps);
   const isTutorial = isTutorialCategory(recipe.category);
   const hasIngredients = hasRealIngredients(recipe.ingredients);
   // Guides are shown as text. Those with ingredients (a sauce, a ganache) look like a recipe, unless their text has headings or bullets.
@@ -390,7 +390,9 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   const renderInstructions = () => {
     if (!recipe.steps) return null;
     if (Array.isArray(recipe.steps)) {
-      return stepLines.map((step, idx) => (
+      return stepLines.map((step, idx) => parseMedia(step) ? (
+        <li key={idx} className="step-media"><TutorialMedia url={step.trim()} /></li>
+      ) : (
         <li key={idx}>
           <input type="checkbox" id={`step-${idx}`} />
           <label htmlFor={`step-${idx}`}>{step}</label>
@@ -425,7 +427,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         try {
           const { error } = await supabase.from('recipes').delete().eq('id', recipe.id);
           if (error) throw error;
-          removeVideoFiles(videos);
+          removeMediaFiles(media);
           setMessage(isTutorial ? 'המדריך נמחק' : hebrew.deleteSuccess);
           setTimeout(() => navigate('/'), 800);
         } catch (err) {
@@ -762,8 +764,8 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         </>
       ) : null}
 
-      {videos.length > 0 && (
-        <div className="video-list">{videos.map(url => <VideoPlayer key={url} url={url} />)}</div>
+      {leadMedia.length > 0 && (
+        <div className="video-list">{leadMedia.map((url, i) => <TutorialMedia key={i} url={url} alt={titleName} />)}</div>
       )}
 
       {/* The first ticked ingredient or step counts as "cooked it" on the stats page */}

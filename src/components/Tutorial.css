@@ -3,6 +3,12 @@
 iframe.video-player { aspect-ratio: 16 / 9; }
 video.video-player { max-height: 75vh; }
 
+.tutorial-image { display: block; max-width: 560px; margin: 0 auto; }
+.tutorial-image img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.tutorial-media { margin: 18px 0; }
+.instructions-list li.step-media { display: block; counter-increment: none; }
+.instructions-list li.step-media::before { content: none; }
+
 .recipe-content.recipe-content--single { grid-template-columns: 1fr; }
 
 .tutorial-body {
@@ -28,8 +34,26 @@ video.video-player { max-height: 75vh; }
 .tutorial-body li::marker { color: var(--accent); }
 
 /* In the add/edit form */
-.video-field { display: flex; flex-direction: column; gap: 10px; }
-.video-field .video-player { max-width: 420px; max-height: 240px; }
-.video-field-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.video-field-row input { flex: 1 1 200px; }
-.video-field-hint { color: var(--muted); font-size: 0.88rem; }
+.tutorial-editor { display: flex; flex-direction: column; gap: 10px; }
+.tutorial-editor textarea { field-sizing: content; min-height: 64px; line-height: 1.6; }
+.tutorial-toolbar {
+  position: sticky;
+  top: -28px; /* the padding of the scrolling form */
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 8px 0;
+  background: var(--surface);
+}
+@media (max-width: 600px) { .tutorial-toolbar { top: -18px; } }
+.tutorial-toolbar input { flex: 1 1 160px; min-width: 0; }
+.tutorial-toolbar [role="alert"] { flex-basis: 100%; }
+.tutorial-editor-media { padding: 10px; border: 1px dashed var(--light-border); border-radius: var(--radius); }
+.tutorial-editor-media .video-player { max-width: 420px; max-height: 240px; }
+.tutorial-editor-media .tutorial-image { margin: 0; max-width: 240px; }
+.tutorial-editor-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.tutorial-editor-buttons button:disabled { opacity: 0.4; cursor: default; }
+.tutorial-uploading { padding: 24px 12px; text-align: center; color: var(--muted); }
+.tutorial-hint { color: var(--muted); font-size: 0.88rem; }

@@ -5,8 +5,8 @@ import { parseRecipeText as parseRecipeTextPure, buildPreviewText } from '../lib
 import { supabase, useSupabase as libUseSupabase } from '../lib/supabaseClient';
 import { getEmojiForName, stripLeadingEmoji, splitTitleEmoji, resolveTitleEmoji } from '../lib/emojiUtils';
 import { formatAmountToFraction, parseAmountToDecimal } from '../lib/formatUtils';
-import { TUTORIAL_CATEGORY, TUTORIAL_EMOJI, isTutorialCategory, hasRealIngredients, splitSteps, uploadVideo, removeVideoFiles } from '../lib/tutorial';
-import VideoField from './VideoField';
+import { TUTORIAL_CATEGORY, TUTORIAL_EMOJI, isTutorialCategory, hasRealIngredients, splitSteps, isUploadLine, uploadVideo, uploadTutorialImage, removeMediaFiles } from '../lib/tutorial';
+import TutorialEditor from './TutorialEditor';
 import { MEAL_LUNCH, MEAL_DINNER, MEAL_TAGS, withMealTag } from '../lib/meals';
 // Shared default: a new [] on every render would re-trigger the [recipes] effects forever (render + fetch loop).
 const NO_RECIPES = [];
@@ -28,15 +28,15 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
   const [sourceText, setSourceText] = useState('');
   const [ingredients, setIngredients] = useState([{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
   const [showForm, setShowForm] = useState(false);
-  const [videos, setVideos] = useState([]);
-  const [uploadingVideo, setUploadingVideo] = useState(false);
-  const uploadedVideosRef = useRef([]); // uploaded in this form and not saved yet
-  const formSessionRef = useRef(0);     // changes when the form closes, so a late upload is dropped
+  const uploadedFilesRef = useRef([]); // guide images/videos uploaded in this form and not saved yet
+  const formSessionRef = useRef(0);    // changes when the form is saved or closed, so a late upload is dropped
   // A guide needs only text or a video; the recipe fields (ingredients, times...) stay hidden until asked for.
   const [wantRecipeFields, setWantRecipeFields] = useState(false);
   const isTutorial = isTutorialCategory(category);
   const showRecipeFields = !isTutorial || wantRecipeFields || hasRealIngredients(ingredients);
-  const [instructions, setInstructions] = useState('');
+  const [instructions, setInstructions] = useState(''); // in a guide, also the lines of its images and videos
+  const { media, lines: textLines } = splitSteps(instructions);
+  const uploadingMedia = textLines.some(isUploadLine);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [invalidFields, setInvalidFields] = useState([]);
@@ -163,9 +163,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
         setSourceText(initialData.source || '');
       }
       setIngredients(Array.isArray(initialData.ingredients) ? initialData.ingredients.map(i => i.type === 'subtitle' ? { type: 'subtitle', text: i.text } : { type: 'ingredient', product_name: i.product_name || i.name || '', unit: i.unit || '', amount: i.amount_raw ?? i.amount ?? i.qty ?? '', comment: i.comment || '' }) : [{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
-      const saved = splitSteps(initialData.steps);
-      setInstructions(saved.lines.join('\n'));
-      setVideos(saved.videos);
+      setInstructions(Array.isArray(initialData.steps) ? initialData.steps.join('\n') : (initialData.steps || ''));
       // tags
       setTags(Array.isArray(initialData.tags) ? initialData.tags : (initialData.tags ? initialData.tags : []));
     }
@@ -415,7 +413,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     // Keep the name already in the form (e.g. the title of an inbox submission) when the text has none
     if (p.title) setRecipeName(p.title);
     if (p.ingredients && p.ingredients.length) setIngredients(p.ingredients);
-    if (p.steps && p.steps.length) setInstructions(p.steps.join('\n'));
+    if (p.steps && p.steps.length) setInstructions([...media, ...p.steps].join('\n'));
     if (p.servings) setServings(p.servings);
     if (p.difficulty) setDifficulty(p.difficulty);
     if (p.prep) {
@@ -463,27 +461,24 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     setIngredients(prev => prev.filter((_, idx) => idx !== i));
   };
 
-  const handleVideoUpload = async (file) => {
+  // Returns the address of the uploaded file, or null when the form was closed meanwhile
+  const handleMediaUpload = async (kind, file) => {
     const session = formSessionRef.current;
-    setUploadingVideo(true);
-    try {
-      const url = await uploadVideo(file);
-      if (formSessionRef.current !== session) {
-        removeVideoFiles([url]);
-        return;
-      }
-      uploadedVideosRef.current.push(url);
-      setVideos(prev => [...prev, url]);
-    } finally {
-      if (formSessionRef.current === session) setUploadingVideo(false);
+    const url = await (kind === 'video' ? uploadVideo(file) : uploadTutorialImage(file));
+    if (formSessionRef.current !== session) {
+      removeMediaFiles([url]);
+      return null;
     }
+    uploadedFilesRef.current.push(url);
+    return url;
   };
 
-  // After saving: delete the files of videos that were taken out of the form.
-  const cleanupVideosAfterSave = () => {
-    const before = editMode ? splitSteps(initialData?.steps).videos : [];
-    removeVideoFiles([...before, ...uploadedVideosRef.current].filter(u => !videos.includes(u)));
-    uploadedVideosRef.current = [];
+  // After saving: delete the files of images and videos that were taken out of the form.
+  const cleanupMediaAfterSave = () => {
+    formSessionRef.current += 1;
+    const before = editMode ? splitSteps(initialData?.steps).media : [];
+    removeMediaFiles([...before, ...uploadedFilesRef.current].filter(u => !media.includes(u)));
+    uploadedFilesRef.current = [];
   };
 
   const resetForm = () => {
@@ -509,15 +504,13 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     setTagInput('');
     setIngredients([{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
     setInstructions('');
-    setVideos([]);
-    setUploadingVideo(false);
     setWantRecipeFields(false);
   };
 
   // Close without saving
   const closeForm = () => {
-    removeVideoFiles(uploadedVideosRef.current);
-    uploadedVideosRef.current = [];
+    removeMediaFiles(uploadedFilesRef.current);
+    uploadedFilesRef.current = [];
     resetForm();
     setShowForm(false);
     if (editMode && onCancel) onCancel();
@@ -534,8 +527,8 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
       return;
     }
 
-    if (uploadingVideo) {
-      setError('הסרטון עדיין עולה, נא לחכות שיסתיים');
+    if (uploadingMedia) {
+      setError('הקובץ עדיין עולה, נא לחכות שיסתיים');
       return;
     }
 
@@ -545,12 +538,12 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     // Times, servings and source are optional: family recipes often have none. Empty times are saved as 0
     // and empty servings as '' in servings_text, and the recipe page hides them.
     if (isTutorial) {
-      if (!instructions.trim() && !videos.length) missing.push('instructions');
+      if (!instructions.trim()) missing.push('instructions');
     } else if (!ingredients || ingredients.length === 0 || !ingredients.some(i => i.type === 'ingredient' && (i.product_name || '').trim())) missing.push('ingredients');
-    if (!isTutorial && (!instructions || !instructions.trim())) missing.push('instructions');
+    if (!isTutorial && !textLines.some(l => l.trim())) missing.push('instructions');
     if (missing.length) {
       setInvalidFields(missing);
-      setError(isTutorial && missing.length === 1 && missing[0] === 'instructions' ? 'נא לכתוב טקסט או להוסיף סרטון' : 'נא למלא את כל השדות המסומנים');
+      setError(isTutorial && missing.length === 1 && missing[0] === 'instructions' ? 'נא לכתוב טקסט או להוסיף תמונה או סרטון' : 'נא למלא את כל השדות המסומנים');
       return;
     }
 
@@ -643,8 +636,8 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
           return { type: 'subtitle', text: i.text.trim() };
         }
       }),
-      // Videos are saved as the first lines (see lib/tutorial.js)
-      steps: [...videos, ...instructions.split('\n').map(s => s.trim()).filter(Boolean)],
+      // An image or video of a guide is a line of its own (see lib/tutorial.js)
+      steps: instructions.split('\n').map(s => s.trim()).filter(Boolean),
       tags: tags.map(t => String(t).trim()).filter(Boolean)
     };
 
@@ -683,7 +676,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
           }
 
           const uiRecipe = { ...inserted, prepTime: inserted.prep_time, cookTime: inserted.cook_time, servings_text: inserted.servings_text ?? payload.servings_text ?? null };
-          cleanupVideosAfterSave();
+          cleanupMediaAfterSave();
           setMessage(isTutorial ? 'המדריך נוסף בהצלחה!' : hebrew.successMessage);
           setTimeout(() => {
             onRecipeAdded && onRecipeAdded(uiRecipe, { refetch: true });
@@ -741,7 +734,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
           }
 
           const uiRecipe = updatedRow ? { ...updatedRow, prepTime: updatedRow.prep_time, cookTime: updatedRow.cook_time, servings_text: payload.servings_text ?? updatedRow.servings_text ?? null } : null;
-          cleanupVideosAfterSave();
+          cleanupMediaAfterSave();
           setMessage('העדכון בוצע בהצלחה');
           setTimeout(() => {
             onSave && onSave(uiRecipe);
@@ -1004,19 +997,6 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
             />
           </div>
 
-          {(isTutorial || videos.length > 0) && (
-            <div className={styles.formGroup}>
-              <label>סרטונים <span className={styles.optionalHint}>(לא חובה)</span></label>
-              <VideoField
-                videos={videos}
-                uploading={uploadingVideo}
-                onUpload={handleVideoUpload}
-                onAddLink={url => setVideos(prev => prev.includes(url) ? prev : [...prev, url])}
-                onRemove={url => setVideos(prev => prev.filter(v => v !== url))}
-              />
-            </div>
-          )}
-
           {showRecipeFields && (<>
           <div className={`${styles.formGroup} ${invalidFields.includes('ingredients') ? styles.invalidField : ''}`}>
             <label>{hebrew.ingredientsList}</label>
@@ -1072,8 +1052,12 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
 
           <div className={`${styles.formGroup} ${invalidFields.includes('instructions') ? styles.invalidField : ''}`}>
             <label>{isTutorial ? 'תוכן המדריך' : hebrew.stepsList}</label>
-            {isTutorial && <div className="video-field-hint" style={{ marginBottom: 6 }}>כל שורה היא פסקה. לכותרת מתחילים שורה ב-## ולרשימה מתחילים שורה ב- מקף ורווח.</div>}
-            <textarea className={invalidFields.includes('instructions') ? styles.invalidField : ''} value={instructions} onChange={e => setInstructions(e.target.value)} rows={isTutorial ? 14 : 6} />
+            {isTutorial && <div className="tutorial-hint" style={{ marginBottom: 6 }}>כל שורה היא פסקה. לכותרת מתחילים שורה ב-## ולרשימה מתחילים שורה ב- מקף ורווח.</div>}
+            {isTutorial || media.length > 0 || uploadingMedia ? (
+              <TutorialEditor value={instructions} onChange={setInstructions} onUpload={handleMediaUpload} invalid={invalidFields.includes('instructions')} label={isTutorial ? 'תוכן המדריך' : hebrew.stepsList} />
+            ) : (
+              <textarea className={invalidFields.includes('instructions') ? styles.invalidField : ''} value={instructions} onChange={e => setInstructions(e.target.value)} rows={6} />
+            )}
           </div>
 
           {!showRecipeFields && (
@@ -1083,7 +1067,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
           )}
 
           <div className={styles.formButtons}>
-            <button type="submit" className={styles.submitButton} disabled={submitting || uploadingVideo}>{submitting ? 'שולח…' : isTutorial ? (editMode ? 'עדכון מדריך' : 'הוספת מדריך') : (editMode ? 'עדכון מתכון' : hebrew.submit)}</button>
+            <button type="submit" className={styles.submitButton} disabled={submitting || uploadingMedia}>{submitting ? 'שולח…' : isTutorial ? (editMode ? 'עדכון מדריך' : 'הוספת מדריך') : (editMode ? 'עדכון מתכון' : hebrew.submit)}</button>
             {error && <div className={styles.errorInline} role="alert">{error}</div>}
             <div style={{ flex: 1 }} />
             <button type="button" className={styles.cancelButton} onClick={closeForm}>{hebrew.cancel}</button>
