@@ -6,6 +6,7 @@ React + Vite, data in Supabase, hosted on GitHub Pages.
 ## Features
 
 - **Recipe book**: categories, tags, search, likes, photo galleries
+- **Guides**: the `מדריכים` category (button **מדריך חדש**) takes plain text and/or videos, with no ingredients needed. Videos are uploaded (up to 50MB each) or linked from YouTube
 - **Quantity multiplier**: scale a recipe; amounts switch units and round to measurable fractions
 - **Family send link**: relatives send a recipe as text or photos, with no account. It waits in the admin's inbox until approved.
 - **Import from text**: paste a WhatsApp message or a web page and the form fills itself (title, ingredients, amounts, steps, times)

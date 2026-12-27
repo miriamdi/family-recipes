@@ -5,6 +5,8 @@ import { parseRecipeText as parseRecipeTextPure, buildPreviewText } from '../lib
 import { supabase, useSupabase as libUseSupabase } from '../lib/supabaseClient';
 import { getEmojiForName, stripLeadingEmoji, splitTitleEmoji, resolveTitleEmoji } from '../lib/emojiUtils';
 import { formatAmountToFraction, parseAmountToDecimal } from '../lib/formatUtils';
+import { TUTORIAL_CATEGORY, TUTORIAL_EMOJI, isTutorialCategory, hasRealIngredients, splitSteps, uploadVideo, removeVideoFiles } from '../lib/tutorial';
+import VideoField from './VideoField';
 import { MEAL_LUNCH, MEAL_DINNER, MEAL_TAGS, withMealTag } from '../lib/meals';
 // Shared default: a new [] on every render would re-trigger the [recipes] effects forever (render + fetch loop).
 const NO_RECIPES = [];
@@ -26,6 +28,14 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
   const [sourceText, setSourceText] = useState('');
   const [ingredients, setIngredients] = useState([{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
   const [showForm, setShowForm] = useState(false);
+  const [videos, setVideos] = useState([]);
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const uploadedVideosRef = useRef([]); // uploaded in this form and not saved yet
+  const formSessionRef = useRef(0);     // changes when the form closes, so a late upload is dropped
+  // A guide needs only text or a video; the recipe fields (ingredients, times...) stay hidden until asked for.
+  const [wantRecipeFields, setWantRecipeFields] = useState(false);
+  const isTutorial = isTutorialCategory(category);
+  const showRecipeFields = !isTutorial || wantRecipeFields || hasRealIngredients(ingredients);
   const [instructions, setInstructions] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -40,7 +50,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     'מאפים ולחמים',
     'קינוחים',
     'משקאות', 
-    'מדריכים'
+    TUTORIAL_CATEGORY
   ];
   const [categorySuggestions, setCategorySuggestions] = useState([]);
   const [productSuggestions, setProductSuggestions] = useState([]);
@@ -153,7 +163,9 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
         setSourceText(initialData.source || '');
       }
       setIngredients(Array.isArray(initialData.ingredients) ? initialData.ingredients.map(i => i.type === 'subtitle' ? { type: 'subtitle', text: i.text } : { type: 'ingredient', product_name: i.product_name || i.name || '', unit: i.unit || '', amount: i.amount_raw ?? i.amount ?? i.qty ?? '', comment: i.comment || '' }) : [{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
-      setInstructions(Array.isArray(initialData.steps) ? initialData.steps.join('\n') : (initialData.steps || ''));
+      const saved = splitSteps(initialData.steps);
+      setInstructions(saved.lines.join('\n'));
+      setVideos(saved.videos);
       // tags
       setTags(Array.isArray(initialData.tags) ? initialData.tags : (initialData.tags ? initialData.tags : []));
     }
@@ -206,12 +218,13 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     try {
       const name = stripLeadingEmoji(recipeName || '');
       const stored = originalTitleEmojiRef.current;
-      setImage(stored ? resolveTitleEmoji(`${stored} ${name}`) : getEmojiForName(name));
+      const emoji = stored ? resolveTitleEmoji(`${stored} ${name}`) : getEmojiForName(name);
+      setImage(isTutorial && emoji === '🍽️' ? TUTORIAL_EMOJI : emoji);
     } catch (err) {
       // keep a safe fallback
       setImage('🍽️');
     }
-  }, [recipeName]);
+  }, [recipeName, isTutorial]);
 
   useEffect(() => {
     // Only fetch suggestions from Supabase (use DB as single source of truth)
@@ -450,6 +463,66 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     setIngredients(prev => prev.filter((_, idx) => idx !== i));
   };
 
+  const handleVideoUpload = async (file) => {
+    const session = formSessionRef.current;
+    setUploadingVideo(true);
+    try {
+      const url = await uploadVideo(file);
+      if (formSessionRef.current !== session) {
+        removeVideoFiles([url]);
+        return;
+      }
+      uploadedVideosRef.current.push(url);
+      setVideos(prev => [...prev, url]);
+    } finally {
+      if (formSessionRef.current === session) setUploadingVideo(false);
+    }
+  };
+
+  // After saving: delete the files of videos that were taken out of the form.
+  const cleanupVideosAfterSave = () => {
+    const before = editMode ? splitSteps(initialData?.steps).videos : [];
+    removeVideoFiles([...before, ...uploadedVideosRef.current].filter(u => !videos.includes(u)));
+    uploadedVideosRef.current = [];
+  };
+
+  const resetForm = () => {
+    formSessionRef.current += 1;
+    setError('');
+    setMessage('');
+    setInvalidFields([]);
+    setRecipeName('');
+    setImage('');
+    setCategory('');
+    setNewCategory('');
+    setUseNewCategory(false);
+    setWorkTimeValue('');
+    setWorkTimeUnit('דקות');
+    setTotalTimeValue('');
+    setTotalTimeUnit('דקות');
+    setServings('');
+    setDifficulty('easy');
+    setSource('');
+    setSourceUrl('');
+    setSourceText('');
+    setTags([]);
+    setTagInput('');
+    setIngredients([{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
+    setInstructions('');
+    setVideos([]);
+    setUploadingVideo(false);
+    setWantRecipeFields(false);
+  };
+
+  // Close without saving
+  const closeForm = () => {
+    removeVideoFiles(uploadedVideosRef.current);
+    uploadedVideosRef.current = [];
+    resetForm();
+    setShowForm(false);
+    if (editMode && onCancel) onCancel();
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setMessage('');
@@ -461,16 +534,23 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
       return;
     }
 
+    if (uploadingVideo) {
+      setError('הסרטון עדיין עולה, נא לחכות שיסתיים');
+      return;
+    }
+
     const missing = [];
     if (!recipeName) missing.push('recipeName');
     if (!category) missing.push('category');
     // Times, servings and source are optional: family recipes often have none. Empty times are saved as 0
     // and empty servings as '' in servings_text, and the recipe page hides them.
-    if (!ingredients || ingredients.length === 0 || !ingredients.some(i => i.type === 'ingredient' && (i.product_name || '').trim())) missing.push('ingredients');
-    if (!instructions || !instructions.trim()) missing.push('instructions');
+    if (isTutorial) {
+      if (!instructions.trim() && !videos.length) missing.push('instructions');
+    } else if (!ingredients || ingredients.length === 0 || !ingredients.some(i => i.type === 'ingredient' && (i.product_name || '').trim())) missing.push('ingredients');
+    if (!isTutorial && (!instructions || !instructions.trim())) missing.push('instructions');
     if (missing.length) {
       setInvalidFields(missing);
-      setError('נא למלא את כל השדות המסומנים');
+      setError(isTutorial && missing.length === 1 && missing[0] === 'instructions' ? 'נא לכתוב טקסט או להוסיף סרטון' : 'נא למלא את כל השדות המסומנים');
       return;
     }
 
@@ -511,7 +591,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
 
     const payload = {
       title: finalTitle,
-      description: '',
+      description: (editMode && initialData?.description) || '',
       // Do NOT store the emoji as an image URL. Leave `image` empty by default (emoji is in the title).
       image: '',
       category: finalCategory,
@@ -563,8 +643,8 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
           return { type: 'subtitle', text: i.text.trim() };
         }
       }),
-      steps: instructions.split('\n').map(s => s.trim()).filter(Boolean)
-      ,
+      // Videos are saved as the first lines (see lib/tutorial.js)
+      steps: [...videos, ...instructions.split('\n').map(s => s.trim()).filter(Boolean)],
       tags: tags.map(t => String(t).trim()).filter(Boolean)
     };
 
@@ -603,11 +683,12 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
           }
 
           const uiRecipe = { ...inserted, prepTime: inserted.prep_time, cookTime: inserted.cook_time, servings_text: inserted.servings_text ?? payload.servings_text ?? null };
-          setMessage(hebrew.successMessage);
+          cleanupVideosAfterSave();
+          setMessage(isTutorial ? 'המדריך נוסף בהצלחה!' : hebrew.successMessage);
           setTimeout(() => {
             onRecipeAdded && onRecipeAdded(uiRecipe, { refetch: true });
             setShowForm(false);
-            setMessage('');
+            resetForm();
             setSubmitting(false);
           }, 800);
           return;
@@ -660,6 +741,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
           }
 
           const uiRecipe = updatedRow ? { ...updatedRow, prepTime: updatedRow.prep_time, cookTime: updatedRow.cook_time, servings_text: payload.servings_text ?? updatedRow.servings_text ?? null } : null;
+          cleanupVideosAfterSave();
           setMessage('העדכון בוצע בהצלחה');
           setTimeout(() => {
             onSave && onSave(uiRecipe);
@@ -694,10 +776,19 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
   };
 
   if (!showForm) {
-    return (
+    const recipeButton = (
       <button className={styles.addRecipeButton} onClick={() => { prefillFromSubmission(); setShowForm(true); }}>
         {buttonLabel || hebrew.addRecipe}
       </button>
+    );
+    if (buttonLabel) return recipeButton; // the inbox: one submission, one button
+    return (
+      <div className={styles.addButtons}>
+        {recipeButton}
+        <button className={`${styles.addRecipeButton} ${styles.addTutorialButton}`} onClick={() => { setCategory(TUTORIAL_CATEGORY); setShowForm(true); }}>
+          מדריך חדש
+        </button>
+      </div>
     );
   }
 
@@ -705,29 +796,12 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
     <div className={styles.addRecipeModal}>
       <div className={styles.modalContent}>
         <div className={styles.modalHeader}>
-          <h2>{editMode ? 'עדכון מתכון' : hebrew.addRecipe}</h2>
+          <h2>{isTutorial ? (editMode ? 'עדכון מדריך' : 'מדריך חדש') : (editMode ? 'עדכון מתכון' : hebrew.addRecipe)}</h2>
           <button
             className={styles.closeButton}
-              onClick={() => {
-                setShowForm(false);
-              setError('');
-              setMessage('');
-              setRecipeName('');
-              setImage('');
-              setCategory('');
-              setNewCategory('');
-              setUseNewCategory(false);
-              setWorkTimeValue('');
-              setWorkTimeUnit('דקות');
-              setTotalTimeValue('');
-              setTotalTimeUnit('דקות');
-              setServings('');
-              setDifficulty('easy');
-              setSource('');
-              setIngredients([{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
-              setInstructions('');
-                if (editMode && onCancel) onCancel();
-            }}
+            type="button"
+            aria-label="סגירה"
+            onClick={closeForm}
           >
             ✕
           </button>
@@ -736,6 +810,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
         {message && <div className={styles.successMessage}>{message}</div>}
 
         <form className={styles.form} onSubmit={handleSubmit}>
+          {showRecipeFields && (<>
           <div className={styles.formGroup}>
             <label>גרסה חלקית: ייבוא מתכון מטקסט / קובץ</label>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 8 }}>
@@ -786,12 +861,14 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
               </>
             )}
           </div>
+          </>)}
+
           <div className={styles.formGroup}>
-            <label>{hebrew.recipeName}</label>
+            <label>{isTutorial ? 'שם המדריך' : hebrew.recipeName}</label>
             <div className={styles.nameRow}>
               <div className={styles.inputWithEmojiWrapper}>
                 <span className={styles.inputEmojiPrefix} aria-hidden="true">{image}</span>
-                <input className={`${styles.recipeNameInput} ${invalidFields.includes('recipeName') ? styles.invalidField : ''}`} type="text" value={recipeName} onChange={e => setRecipeName(e.target.value)} aria-label={hebrew.recipeName} />
+                <input className={`${styles.recipeNameInput} ${invalidFields.includes('recipeName') ? styles.invalidField : ''}`} type="text" value={recipeName} onChange={e => setRecipeName(e.target.value)} aria-label={isTutorial ? 'שם המדריך' : hebrew.recipeName} />
               </div>
             </div>
           </div>
@@ -809,6 +886,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
             </select>
           </div>
 
+          {showRecipeFields && (<>
           <div className={styles.formGroup}>
             <label>ארוחה בתפריט השבועי</label>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
@@ -829,6 +907,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
               ))}
             </div>
           </div>
+          </>)}
 
           <div className={styles.formGroup}>
             <label>תגיות</label>
@@ -857,6 +936,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
             </div>
           </div>
 
+          {showRecipeFields && (<>
             <div className={styles.formRow}>
             <div className={`${styles.formGroup} ${invalidFields.includes('workTimeValue') ? styles.invalidField : ''}`}>
               <label>זמן עבודה <span className={styles.optionalHint}>(לא חובה)</span></label>
@@ -896,6 +976,7 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
               </select>
             </div>
           </div>
+          </>)}
 
           <div className="form-group">
             <label>{hebrew.sourceLabel} <span className={styles.optionalHint}>(לא חובה)</span></label>
@@ -923,6 +1004,20 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
             />
           </div>
 
+          {(isTutorial || videos.length > 0) && (
+            <div className={styles.formGroup}>
+              <label>סרטונים <span className={styles.optionalHint}>(לא חובה)</span></label>
+              <VideoField
+                videos={videos}
+                uploading={uploadingVideo}
+                onUpload={handleVideoUpload}
+                onAddLink={url => setVideos(prev => prev.includes(url) ? prev : [...prev, url])}
+                onRemove={url => setVideos(prev => prev.filter(v => v !== url))}
+              />
+            </div>
+          )}
+
+          {showRecipeFields && (<>
           <div className={`${styles.formGroup} ${invalidFields.includes('ingredients') ? styles.invalidField : ''}`}>
             <label>{hebrew.ingredientsList}</label>
             {ingredients.map((ing, i) => (
@@ -973,35 +1068,25 @@ export default function AddRecipe({ recipes = NO_RECIPES, editMode = false, init
               <button type="button" className={styles.addIngredient} onClick={addSubtitleRow}>הוספת כותרת חלק</button>
             </div>
           </div>
+          </>)}
 
           <div className={`${styles.formGroup} ${invalidFields.includes('instructions') ? styles.invalidField : ''}`}>
-            <label>{hebrew.stepsList}</label>
-            <textarea className={invalidFields.includes('instructions') ? styles.invalidField : ''} value={instructions} onChange={e => setInstructions(e.target.value)} rows={6} />
+            <label>{isTutorial ? 'תוכן המדריך' : hebrew.stepsList}</label>
+            {isTutorial && <div className="video-field-hint" style={{ marginBottom: 6 }}>כל שורה היא פסקה. לכותרת מתחילים שורה ב-## ולרשימה מתחילים שורה ב- מקף ורווח.</div>}
+            <textarea className={invalidFields.includes('instructions') ? styles.invalidField : ''} value={instructions} onChange={e => setInstructions(e.target.value)} rows={isTutorial ? 14 : 6} />
           </div>
 
+          {!showRecipeFields && (
+            <button type="button" className={styles.addIngredient} style={{ alignSelf: 'flex-start' }} onClick={() => setWantRecipeFields(true)}>
+              הוספת מצרכים, זמנים וכמות (לא חובה)
+            </button>
+          )}
+
           <div className={styles.formButtons}>
-            <button type="submit" className={styles.submitButton} disabled={submitting}>{submitting ? 'שולח…' : (editMode ? 'עדכון מתכון' : hebrew.submit)}</button>
+            <button type="submit" className={styles.submitButton} disabled={submitting || uploadingVideo}>{submitting ? 'שולח…' : isTutorial ? (editMode ? 'עדכון מדריך' : 'הוספת מדריך') : (editMode ? 'עדכון מתכון' : hebrew.submit)}</button>
             {error && <div className={styles.errorInline} role="alert">{error}</div>}
             <div style={{ flex: 1 }} />
-            <button type="button" className={styles.cancelButton} onClick={() => { 
-              setShowForm(false); 
-              setError(''); 
-              setMessage(''); 
-              setRecipeName('');
-              setImage('');
-              setCategory('');
-              setNewCategory('');
-              setUseNewCategory(false);
-              setWorkTimeValue('');
-              setWorkTimeUnit('דקות');
-              setTotalTimeValue('');
-              setTotalTimeUnit('דקות');
-              setServings('');
-              setDifficulty('easy');
-              setSource('');
-              setIngredients([{ type: 'ingredient', product_name: '', unit: '', amount: '', comment: '' }]);
-              setInstructions('');
-            }}>{hebrew.cancel}</button>
+            <button type="button" className={styles.cancelButton} onClick={closeForm}>{hebrew.cancel}</button>
           </div>
         </form>
       </div>

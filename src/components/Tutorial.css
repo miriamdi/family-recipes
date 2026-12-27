@@ -1,0 +1,35 @@
+.video-list { display: grid; gap: 18px; margin-top: 24px; }
+.video-player { display: block; width: 100%; border: 0; border-radius: var(--radius); background: #000; }
+iframe.video-player { aspect-ratio: 16 / 9; }
+video.video-player { max-height: 75vh; }
+
+.recipe-content.recipe-content--single { grid-template-columns: 1fr; }
+
+.tutorial-body {
+  background: var(--surface);
+  padding: 22px;
+  border-radius: var(--radius);
+  border: 1px solid var(--muted-border);
+  box-shadow: var(--card-shadow);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+.tutorial-body h2 {
+  color: var(--heading-color);
+  font-size: 1.35rem;
+  border-bottom: 2px solid var(--pink);
+  padding-bottom: 6px;
+  margin: 30px 0 12px;
+}
+.tutorial-body > :first-child { margin-top: 0; }
+.tutorial-body p { margin: 0 0 12px; }
+.tutorial-body ul { margin: 0 0 14px; padding-inline-start: 22px; }
+.tutorial-body li { margin-bottom: 7px; }
+.tutorial-body li::marker { color: var(--accent); }
+
+/* In the add/edit form */
+.video-field { display: flex; flex-direction: column; gap: 10px; }
+.video-field .video-player { max-width: 420px; max-height: 240px; }
+.video-field-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.video-field-row input { flex: 1 1 200px; }
+.video-field-hint { color: var(--muted); font-size: 0.88rem; }

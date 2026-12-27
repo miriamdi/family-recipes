@@ -13,6 +13,7 @@ import WeeklyMenu from './WeeklyMenu';
 import { poolFor } from '../lib/meals';
 import { logSearch, fetchRecipeViews } from '../lib/analytics';
 import Icon from './Icon';
+import { isTutorialCategory, splitSteps } from '../lib/tutorial';
 
 // One-color line icon before each category title
 const CATEGORY_ICON = {
@@ -235,7 +236,9 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
       const inDesc = String(r.description || '').toLowerCase().includes(q);
       const inTags = Array.isArray(r.tags) && r.tags.join(' ').toLowerCase().includes(q);
       const inIngredients = Array.isArray(r.ingredients) && r.ingredients.join(' ').toLowerCase().includes(q);
-      if (!(inTitle || inDesc || inTags || inIngredients)) return false;
+      // Guides are mostly text, so search inside it too
+      const inText = isTutorialCategory(r.category) && splitSteps(r.steps).lines.join(' ').toLowerCase().includes(q);
+      if (!(inTitle || inDesc || inTags || inIngredients || inText)) return false;
     }
     return true;
   });
@@ -306,7 +309,10 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
 
         <div className={styles.randomRow}>
           <button className={styles.randomButton} onClick={() => {
-            const pool = (filteredRecipes && filteredRecipes.length) ? filteredRecipes : allRecipes;
+            // A random recipe is never a guide, unless guides are all that is shown
+            const shown = filteredRecipes.length ? filteredRecipes : allRecipes;
+            const dishes = shown.filter(r => !isTutorialCategory(r.category));
+            const pool = dishes.length ? dishes : shown;
             if (!pool || pool.length === 0) return;
             const choice = pool[Math.floor(Math.random() * pool.length)];
             navigate(`/recipe/${choice.id}`);

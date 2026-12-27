@@ -15,6 +15,9 @@ import FamilyEditSuggestion from './FamilyEditSuggestion';
 import { getFamilyKey } from '../lib/familySubmit';
 import ImageGallery from './ImageGallery';
 import AddRecipe from './AddRecipe';
+import VideoPlayer from './VideoPlayer';
+import TutorialBody from './TutorialBody';
+import { isTutorialCategory, hasRealIngredients, splitSteps, removeVideoFiles } from '../lib/tutorial';
 import { isAdminUser } from '../lib/config';
 
 // List of units for which the amount should be omitted
@@ -146,7 +149,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
     if (!updatedRecipe) return;
     await saveUpdatedRecipe(updatedRecipe);
     setIsEditing(false);
-    setMessage('המתכון עודכן בהצלחה');
+    setMessage('העדכון נשמר בהצלחה');
     setTimeout(() => setMessage(''), 2000);
   };
   const MAX_IMAGES = 20;
@@ -265,6 +268,11 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
 
   const isOwner = Boolean(user && recipe.user_id && recipe.user_id === user.id);
   const isAdmin = isAdminUser(user);
+  const { videos, lines: stepLines } = splitSteps(recipe.steps);
+  const isTutorial = isTutorialCategory(recipe.category);
+  const hasIngredients = hasRealIngredients(recipe.ingredients);
+  // Guides are shown as text. Those with ingredients (a sauce, a ganache) look like a recipe, unless their text has headings or bullets.
+  const asArticle = isTutorial && (!hasIngredients || stepLines.some(l => /^(?:#|[-•*]\s)/.test(String(l).trim())));
  
 
 
@@ -382,7 +390,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
   const renderInstructions = () => {
     if (!recipe.steps) return null;
     if (Array.isArray(recipe.steps)) {
-      return recipe.steps.map((step, idx) => (
+      return stepLines.map((step, idx) => (
         <li key={idx}>
           <input type="checkbox" id={`step-${idx}`} />
           <label htmlFor={`step-${idx}`}>{step}</label>
@@ -408,7 +416,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
 
     // Confirmation dialog
     const confirm = window.confirm(
-      `למחוק את המתכון "${recipe.title}"?\nאין אפשרות לשחזר לאחר מחיקה.`
+      `למחוק את ${isTutorial ? 'המדריך' : 'המתכון'} "${recipe.title}"?\nאין אפשרות לשחזר לאחר מחיקה.`
     );
     if (!confirm) return;
 
@@ -417,7 +425,8 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         try {
           const { error } = await supabase.from('recipes').delete().eq('id', recipe.id);
           if (error) throw error;
-          setMessage(hebrew.deleteSuccess);
+          removeVideoFiles(videos);
+          setMessage(isTutorial ? 'המדריך נמחק' : hebrew.deleteSuccess);
           setTimeout(() => navigate('/'), 800);
         } catch (err) {
           console.error('Delete error', err);
@@ -598,7 +607,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
       <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center' }}>
         {user && (isOwner || isAdminUser(user)) && (
           <>
-            <button className="delete-button" onClick={handleDelete}>{hebrew.deleteRecipe}</button>
+            <button className="delete-button" onClick={handleDelete}>{isTutorial ? 'מחיקת מדריך' : hebrew.deleteRecipe}</button>
             <button style={{ marginLeft: 8 }} className="edit-button" onClick={() => setIsEditing(true)}>עריכה</button>
           </>
         )}
@@ -696,7 +705,7 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
                 })()}</p>
               </div>
             )}
-            {difficultyText && (
+            {difficultyText && !(isTutorial && !hasIngredients) && (
               <div className="info-item">
                 <strong><Icon name="chart" className="tint-brown" /> {hebrew.difficulty}</strong>
                 <p>{difficultyText}</p>
@@ -753,8 +762,13 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
         </>
       ) : null}
 
+      {videos.length > 0 && (
+        <div className="video-list">{videos.map(url => <VideoPlayer key={url} url={url} />)}</div>
+      )}
+
       {/* The first ticked ingredient or step counts as "cooked it" on the stats page */}
-      <div className="recipe-content" onChange={(e) => { if (e.target.type === 'checkbox' && e.target.checked) logCooked(recipe.id); }}>
+      <div className={`recipe-content${isTutorial && !hasIngredients ? ' recipe-content--single' : ''}`} onChange={(e) => { if (e.target.type === 'checkbox' && e.target.checked) logCooked(recipe.id); }}>
+        {(!isTutorial || hasIngredients) && (
         <div className="ingredients-section">
           <h2><Icon name="basket" className="tint-accent" /> {hebrew.ingredients}</h2>
           <div className="scale-controls">
@@ -787,13 +801,16 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
             {renderIngredients()}
           </div>
         </div>
+        )}
 
+        {asArticle ? <TutorialBody lines={stepLines} /> : (
         <div className="instructions-section">
           <h2><Icon name="chefHat" className="tint-accent" /> {hebrew.instructions}</h2>
           <ol className="instructions-list">
             {renderInstructions()}
           </ol>
         </div>
+        )}
       </div>
 
       {/* Full image gallery at bottom */}
@@ -810,8 +827,8 @@ export default function RecipeDetail({ recipeId, user, displayName }) {
           <div className="extra-head">
             <span className="extra-badge extra-badge--pink"><Icon name="camera" /></span>
             <div>
-              <h3>הכנת את המתכון?</h3>
-              <p>כאן אפשר להשוויץ עם תמונה</p>
+              <h3>{isTutorial && !hasIngredients ? 'יש לך תמונה שמתאימה למדריך?' : 'הכנת את המתכון?'}</h3>
+              <p>{isTutorial && !hasIngredients ? 'אפשר להוסיף אותה כאן' : 'כאן אפשר להשוויץ עם תמונה'}</p>
             </div>
           </div>
           {!user && familyKey ? (
