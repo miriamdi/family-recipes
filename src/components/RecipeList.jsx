@@ -13,7 +13,7 @@ import WeeklyMenu from './WeeklyMenu';
 import { poolFor } from '../lib/meals';
 import { logSearch, fetchRecipeViews } from '../lib/analytics';
 import Icon from './Icon';
-import { isTutorialCategory, splitSteps } from '../lib/tutorial';
+import { isTutorialCategory, splitSteps, parseMedia } from '../lib/tutorial';
 
 // One-color line icon before each category title
 const CATEGORY_ICON = {
@@ -90,6 +90,12 @@ export default function RecipeList({ onSelectRecipe, user, displayName, userLoad
             imagesMap[img.recipe_id] = [];
           }
           imagesMap[img.recipe_id].push(img);
+        });
+
+        // Images inside the text of a guide count too: for the card preview and for "recommended" (photos first)
+        (dbRecipes || []).forEach(r => {
+          const inText = splitSteps(r.steps).media.filter(url => parseMedia(url).type === 'image');
+          if (inText.length) imagesMap[r.id] = [...(imagesMap[r.id] || []), ...inText.map(url => ({ image_url: url }))];
         });
 
         setRecipeImages(imagesMap);
